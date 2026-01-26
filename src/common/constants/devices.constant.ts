@@ -1,0 +1,1 @@
+export const CACHE_DEVICES_KEY = 'CACHE_DEVICES_KEY';

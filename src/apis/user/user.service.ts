@@ -28,9 +28,9 @@ export class UserService {
         },
       });
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { password, ...userProfile } = user;
+      const { password, role, ...userProfile } = user;
       return new AppResponse({
-        data: userProfile,
+        data: { ...userProfile, role: role.code },
         message: 'User profile retrieved successfully',
         statusCode: HttpStatus.OK,
       });

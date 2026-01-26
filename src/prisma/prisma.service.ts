@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 import { PrismaClient } from './generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { ConfigService } from '@nestjs/config';
@@ -8,6 +8,7 @@ export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
+  private logger = new Logger('PrismaService');
   constructor(private readonly configService: ConfigService) {
     const adapter = new PrismaPg({
       connectionString:
@@ -15,15 +16,15 @@ export class PrismaService
     });
 
     super({ adapter });
-    console.log('Prisma adapter created');
   }
 
   async onModuleInit() {
     await this.$connect();
-    console.log('Prisma connected');
+    this.logger.log('Prisma connected');
   }
 
   async onModuleDestroy() {
     await this.$disconnect();
+    this.logger.log('Prisma disconnected');
   }
 }

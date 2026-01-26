@@ -23,6 +23,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
 import { ApiResponseWithData } from '@/common/decorators/app-response.decorator';
 import { ACCESS_KEY, REFRESH_KEY } from '@/common/constants/auth.constant';
+import { Public } from '@/common/decorators/public.decorator';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -59,6 +60,7 @@ export class AuthController {
       },
     },
   })
+  @Public()
   @UseGuards(LocalAuthGuard)
   @Post('login')
   async login(
@@ -78,14 +80,10 @@ export class AuthController {
       ...this.configCookieOptions,
       maxAge: cookieExpiresIn,
     });
-    console.log('accessToken: ', accessToken);
     return {
-      data: {
-        accessToken: accessToken,
-        role,
-      },
+      accessToken: accessToken,
+      role,
       message: 'Login successful',
-      statusCode: HttpStatus.CREATED,
     };
   }
 
@@ -107,6 +105,7 @@ export class AuthController {
       },
     },
   })
+  @Public()
   @Post('refresh-token')
   async refreshToken(
     @Req() req: Request,
@@ -162,7 +161,6 @@ export class AuthController {
       },
     },
   })
-  @UseGuards(JwtAuthGuard)
   @Delete('logout')
   logout(@User() user: UserDecoratorType) {
     return this.authService.logout(user);

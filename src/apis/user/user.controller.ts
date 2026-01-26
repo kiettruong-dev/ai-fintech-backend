@@ -16,7 +16,6 @@ import { ApiResponseWithData } from '@/common/decorators/app-response.decorator'
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user profile' })
   @ApiResponseWithData(ProfileDto, {

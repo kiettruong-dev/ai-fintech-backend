@@ -6,6 +6,7 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { RedisKey } from '@/common/enums/redis-key.enum';
 import { UserDecoratorType } from '@/common/decorators/user.decorator';
+import { Request } from 'express';
 
 export interface JwtPayload {
   sub: string;
@@ -25,13 +26,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKey: configService.get<string>('JWT_SECRET'),
+      passReqToCallback: true,
     });
   }
 
-  async validate(payload: JwtPayload): Promise<UserDecoratorType> {
+  async validate(
+    req: Request,
+    payload: JwtPayload,
+  ): Promise<UserDecoratorType> {
     try {
+      const sessionId = req.cookies?.ataift;
       const isExpire = await this.cacheManager.get(
-        `${RedisKey.AUTH_SESSION}:${payload.sub}`,
+        `${RedisKey.AUTH_SESSION}:${payload.sub}:${sessionId}`,
       );
       if (!isExpire) {
         throw new UnauthorizedException('Invalid token or Session expired');
