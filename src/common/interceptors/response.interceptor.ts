@@ -68,9 +68,9 @@ export class ResponseInterceptor<T> implements NestInterceptor<
     return next.handle().pipe(
       map((data) => {
         let message = 'Request successful';
-        if (data.message) {
-          message = data.message;
-          delete data.message;
+        if (data?.message) {
+          message = data?.message;
+          delete data?.message;
         }
         const formattedResponse = this.formatSuccessResponse(
           message,

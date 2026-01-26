@@ -2,6 +2,7 @@ import {
   DEFAULT_PAGE,
   DEFAULT_PAGE_SIZE,
 } from '@/common/constants/pagination.constant';
+import { randomBytes } from 'crypto';
 import { Request } from 'express';
 
 export const convertDateToTimestamp = (date: string | Date) => {
@@ -52,13 +53,25 @@ export function getDomainFromHeaders(rawHeaders: any): string | null {
   return cleaned || null;
 }
 
-export type SiteCode = 'GOESIM_COM_VN' | 'GOESIM_STORE';
+function normalizeName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .toUpperCase();
+}
 
-export function siteCodeFromDomain(domain: string | null): SiteCode | null {
-  if (!domain) return null;
-  if (domain.endsWith('goesim.com.vn')) return 'GOESIM_COM_VN';
-  if (domain.endsWith('goesim.store')) return 'GOESIM_STORE';
-  return null;
+export function generateCode(name: string, randomLength = 12): string {
+  const prefix = normalizeName(name) || 'UNKNOWN';
+
+  const random = randomBytes(Math.ceil(randomLength / 2))
+    .toString('hex')
+    .slice(0, randomLength)
+    .toUpperCase();
+
+  return `${prefix}${random}`;
 }
 
 export function getClientIp(req: Request): string {

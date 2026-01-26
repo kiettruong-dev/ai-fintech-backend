@@ -16,6 +16,7 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 import { ALSModule } from './common/ALS/als.module';
 import { ALSInterceptor } from './common/interceptors/als.interceptor';
 import { AppExceptionFilter } from './common/filter/app-exception.filter';
+import { MailModule } from './core/mailer/mail.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { AppExceptionFilter } from './common/filter/app-exception.filter';
     PrismaModule,
     LoggerModule,
     ALSModule,
+    MailModule,
 
     // APIs
     AuthModule,
