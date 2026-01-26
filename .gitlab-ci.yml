@@ -1,0 +1,251 @@
+stages:
+  - docker-build
+  - deploy
+  - health-check
+  - switch
+  - notify
+
+#================ GLOBAL VARS ================ #
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ''
+  DOCKER_BUILDKIT: 1
+  BUILDKIT_INLINE_CACHE: 1
+  CONTAINER_IMAGE: registry.gitlab.com/$CI_PROJECT_PATH
+  DOCKER_IMAGE_VERSION: $CONTAINER_IMAGE/$CI_COMMIT_BRANCH:latest
+  NGINX_FILE_DEV: api-dev.aifintech.jp.config
+  NGINX_FILE_PROD: api.aifintech.jp.config
+
+#================ GLOBAL VARS ================ #
+.failure_trace:
+  after_script:
+    - echo "$CI_JOB_STAGE" > failed_stage.txt || true
+    - echo "$CI_JOB_NAME" > failed_job.txt || true
+  artifacts:
+    when: always
+    paths:
+      - failed_stage.txt
+      - failed_job.txt
+    expire_in: 10 minutes
+
+#================ COMMON FUNCTIONS ================ #
+.setup_env: &setup_env |
+  case "$CI_COMMIT_BRANCH" in
+    develop)
+      RSA_KEY=$RSA_KEY_DEV
+      SERVER_IP=$SERVER_IP_DEV
+      NGINX_FILE=$NGINX_FILE_DEV
+      CONTAINER_NAME_BLUE=api_blue_dev
+      CONTAINER_NAME_GREEN=api_green_dev
+      UPSTREAM_BLUE=blue
+      UPSTREAM_GREEN=green
+      PORT_BLUE=3000
+      PORT_GREEN=3001
+      ;;
+    production)
+      RSA_KEY=$RSA_KEY_PROD
+      SERVER_IP=$SERVER_IP_PROD
+      NGINX_FILE=$NGINX_FILE_PROD
+      CONTAINER_NAME_BLUE=api_blue
+      CONTAINER_NAME_GREEN=api_green
+      UPSTREAM_BLUE=blue
+      UPSTREAM_GREEN=green
+      PORT_BLUE=3000
+      PORT_GREEN=3001
+      DOCKER_RUN_CONFIG="--restart always"
+      ;;
+    *)
+      echo "Unsupported branch: $CI_COMMIT_BRANCH" && exit 1
+      ;;
+  esac
+
+#================ DOCKER BUILD STAGE ================
+docker-build:
+  extends: .failure_trace
+  stage: docker-build
+  image: docker:20.10.24
+  services:
+    - name: docker:20.10.24-dind
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin
+  script:
+    - ENV_FILE=".env"
+    - |
+      case "$CI_COMMIT_BRANCH" in
+        develop)
+          cp $ENV_DEV $ENV_FILE ;;
+        production)
+          cp $ENV_PROD $ENV_FILE ;;
+        *)
+          echo "No environment settings for this branch"; exit 1 ;;
+      esac
+    - echo "Building Docker image for $CI_COMMIT_BRANCH..."
+    - docker build --build-arg BUILDKIT_INLINE_CACHE=1 --cache-from=$CONTAINER_IMAGE/$CI_COMMIT_BRANCH:latest -t $CONTAINER_IMAGE/$CI_COMMIT_BRANCH:$CI_COMMIT_SHORT_SHA -t $DOCKER_IMAGE_VERSION .
+    - docker push $CONTAINER_IMAGE/$CI_COMMIT_BRANCH:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_IMAGE_VERSION
+
+  only:
+    - develop
+    - production
+
+#================ DEPLOY STAGE ================
+deploy:
+  extends: .failure_trace
+  stage: deploy
+  image: alpine:3.18
+  script:
+    - *setup_env
+    - chmod 600 $RSA_KEY
+    - apk add --no-cache openssh-client curl
+    - SSH_COMMAND="ssh -i $RSA_KEY -o StrictHostKeyChecking=no $SERVER_USER_NAME@$SERVER_IP"
+    - DEPLOY_ENV=$($SSH_COMMAND "cat /home/ubuntu/deployment-state-$CI_COMMIT_BRANCH")
+    - $SSH_COMMAND "echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin"
+    - $SSH_COMMAND "docker pull $DOCKER_IMAGE_VERSION"
+    - echo "Deploying Docker image for $CI_COMMIT_BRANCH..."
+    - |
+      $SSH_COMMAND << EOF
+      set -x  # Enable debugging to show command execution
+      if [ "$DEPLOY_ENV" = "blue" ]; then
+        echo 'Deploying to Green...';
+        docker stop $CONTAINER_NAME_GREEN || true;
+        docker rm $CONTAINER_NAME_GREEN || true;
+        docker run $DOCKER_RUN_CONFIG -d -p ${PORT_GREEN}:3000 --name $CONTAINER_NAME_GREEN --network aifintech-network $DOCKER_IMAGE_VERSION;
+        echo green > /home/ubuntu/deployment-state-$CI_COMMIT_BRANCH;
+      else
+        echo 'Deploying to Blue...';
+        docker stop $CONTAINER_NAME_BLUE || true;
+        docker rm $CONTAINER_NAME_BLUE || true;
+        docker run $DOCKER_RUN_CONFIG -d -p ${PORT_BLUE}:3000 --name $CONTAINER_NAME_BLUE --network aifintech-network $DOCKER_IMAGE_VERSION;
+        echo blue > /home/ubuntu/deployment-state-$CI_COMMIT_BRANCH;
+      fi
+      EOF
+    # - $SSH_COMMAND "docker system prune -f"
+  only:
+    - develop
+    - production
+#================ HEALTH CHECK STAGE ================
+# Health Check Stage
+health-check:
+  extends: .failure_trace
+  stage: health-check
+  image: alpine:3.18
+  script:
+    - *setup_env
+    - chmod 600 $RSA_KEY
+    - apk add --no-cache openssh-client curl
+    - SSH_COMMAND="ssh -i $RSA_KEY -o StrictHostKeyChecking=no $SERVER_USER_NAME@$SERVER_IP"
+    - DEPLOY_ENV=$($SSH_COMMAND "cat /home/ubuntu/deployment-state-$CI_COMMIT_BRANCH")
+    - |
+      if [ "$DEPLOY_ENV" = "blue" ]; then
+        echo "Checking health on Blue...";
+        HEALTH_PORT=$PORT_BLUE;
+        PREVIOUS_ENV="green";
+      else
+        echo "Checking health on Green...";
+        HEALTH_PORT=$PORT_GREEN;
+        PREVIOUS_ENV="blue";
+      fi
+    - echo "🩺 Checking health at http://localhost:${HEALTH_PORT}/health ..."
+    - RESPONSE_CODE=$($SSH_COMMAND "curl --write-out '%{http_code}' --silent --output /dev/null http://localhost:${HEALTH_PORT}/health" || true)
+    - |
+      if [ "$RESPONSE_CODE" -eq 200 ]; then
+        echo "Health check passed with status code $RESPONSE_CODE";
+      else
+        echo "Health check failed. Reverting deployment state back to $PREVIOUS_ENV.";
+        $SSH_COMMAND "echo $PREVIOUS_ENV > /home/ubuntu/deployment-state-$CI_COMMIT_BRANCH";
+        exit 1;
+      fi
+  only:
+    - develop
+    - production
+
+#================ SWITCH TRAFFIC STAGE ================
+switch-traffic:
+  extends: .failure_trace
+  stage: switch
+  image: alpine:3.18
+  script:
+    - *setup_env
+    - chmod 600 $RSA_KEY
+    - apk add --no-cache openssh-client curl
+    - SSH_COMMAND="ssh -i $RSA_KEY -o StrictHostKeyChecking=no $SERVER_USER_NAME@$SERVER_IP"
+    - DEPLOY_ENV=$($SSH_COMMAND "cat /home/ubuntu/deployment-state-$CI_COMMIT_BRANCH")
+    - |
+      if [ "$DEPLOY_ENV" = "blue" ]; then
+        echo "Switching NGINX to Blue...";
+        $SSH_COMMAND "sudo sed -i 's/proxy_pass http:\/\/$UPSTREAM_GREEN;/proxy_pass http:\/\/$UPSTREAM_BLUE;/' /etc/nginx/sites-enabled/$NGINX_FILE";
+        $SSH_COMMAND "docker stop $CONTAINER_NAME_GREEN || true";
+      else
+        echo "Switching NGINX to Green...";
+        $SSH_COMMAND "sudo sed -i 's/proxy_pass http:\/\/$UPSTREAM_BLUE;/proxy_pass http:\/\/$UPSTREAM_GREEN;/' /etc/nginx/sites-enabled/$NGINX_FILE";
+        $SSH_COMMAND "docker stop $CONTAINER_NAME_BLUE || true";
+      fi
+    - $SSH_COMMAND "sudo nginx -s reload"
+  only:
+    - develop
+    - production
+
+#================ NOTIFY STAGE ================
+notify:
+  stage: notify
+  image: curlimages/curl:latest
+  script:
+    - COMMIT_TITLE=$(echo "$CI_COMMIT_MESSAGE" | head -n 1)
+    - CLEAN_DATE=$(echo "$CI_PIPELINE_CREATED_AT" | sed 's/T/ /; s/Z//')
+    - PIPELINE_STARTED_AT=$(date -d "$CLEAN_DATE" +%s)
+    - PIPELINE_FINISHED_AT=$(date +%s)
+    - PIPELINE_DURATION=$((PIPELINE_FINISHED_AT - PIPELINE_STARTED_AT))
+
+    - PIPELINE_STARTED_FMT=$(date -d @$((PIPELINE_STARTED_AT + 25200)) +"%d/%m/%Y, %H:%M:%S")
+    - PIPELINE_FINISHED_FMT=$(date -d @$((PIPELINE_FINISHED_AT + 25200)) +"%d/%m/%Y, %H:%M:%S")
+
+    - |
+      MESSAGE="*Deployment Successful* 🎉
+
+      - Project: *$CI_PROJECT_NAME*
+      - Branch: *$CI_COMMIT_BRANCH*
+
+      - Commit: *$COMMIT_TITLE* [$CI_COMMIT_SHORT_SHA]($CI_PROJECT_URL/-/commit/$CI_COMMIT_SHA)
+      - Commit by: *$GITLAB_USER_NAME*
+
+      - Pipeline started at: *$PIPELINE_STARTED_FMT (UTC \+7)*
+      - Pipeline finished at:  *$PIPELINE_FINISHED_FMT (UTC \+7)*
+      - Pipeline duration: *$(($PIPELINE_DURATION / 60)) minutes $(($PIPELINE_DURATION % 60)) seconds*"
+
+      curl -s -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+        -d chat_id="$TELEGRAM_CHAT_ID" \
+        -d message_thread_id="$TELEGRAM_TOPIC_ID" \
+        -d text="$MESSAGE" \
+        -d parse_mode="Markdown"
+  only:
+    - develop
+    - production
+  when: on_success
+# Notify Failure with Error Details
+notify-failed:
+  stage: notify
+  image: curlimages/curl:latest
+  script:
+    - COMMIT_TITLE=$(echo "$CI_COMMIT_MESSAGE" | head -n 1)
+    - FAILED_STAGE=$(cat failed_stage.txt 2>/dev/null || echo "unknown")
+    - FAILED_JOB=$(cat failed_job.txt 2>/dev/null || echo "unknown")
+    - |
+      MESSAGE="*Deployment Failed!* 🚨
+
+      - Project: *$CI_PROJECT_NAME*
+      - Branch: *$CI_COMMIT_BRANCH*
+
+      - Failed at Stage: *$FAILED_STAGE* (Job: *$FAILED_JOB*)
+
+      - Commit: *$COMMIT_TITLE* [$CI_COMMIT_SHORT_SHA]($CI_PROJECT_URL/-/commit/$CI_COMMIT_SHA)
+      - Commit by: *$GITLAB_USER_NAME*"
+
+      curl -s -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+        -d chat_id="$TELEGRAM_CHAT_ID" \
+        -d message_thread_id="$TELEGRAM_TOPIC_ID" \
+        -d text="$MESSAGE" \
+        -d parse_mode="Markdown"
+  only:
+    - develop
+    - production
+  when: on_failure

@@ -1,13 +1,13 @@
+import 'dotenv/config';
 import { PrismaClient } from '@/prisma/generated/prisma/client';
 import { Logger } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 const logger = new Logger('SeedToken');
 const adapter = new PrismaPg({
-  connectionString:
-    'postgresql://dev:dev@localhost:5432/aifintech?schema=public',
+  connectionString: process.env.DATABASE_URL 
+   
 });
-console.log('process.env.DATABASE_URL: ', process.env.DATABASE_URL);
 const prisma = new PrismaClient({
   adapter,
 });
