@@ -104,7 +104,8 @@ export class AuthService {
     try {
       if (!maskedRefreshToken || !sessionId) {
         throw new UnauthorizedException({
-          message: 'Token has been revoked',
+          code: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.code,
+          message: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.description,
         });
       }
 
@@ -121,15 +122,16 @@ export class AuthService {
       if (!dataCache) {
         await this.sessionService.deleteSession(decode.sub, sessionId);
         throw new UnauthorizedException({
-          message: 'Token has been revoked',
+          code: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.code,
+          message: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.description,
         });
       }
 
       if (refreshTokenFromClient !== dataCache.refreshToken) {
         await this.sessionService.deleteSession(decode.sub, sessionId);
         throw new UnauthorizedException({
-          code: APP_ERRORS.AUTH.TOKEN_INVALID,
-          message: 'Token has been revoked',
+          code: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.code,
+          message: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.description,
         });
       }
 

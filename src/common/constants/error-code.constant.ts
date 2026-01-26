@@ -1,86 +1,199 @@
-import { MAX } from 'class-validator';
-
-export const EMAIL_ERROR_CODE = 1000;
-export const PASSWORD_ERROR_CODE = 2000;
-export const LOGIN_ERROR_CODE = 3000;
-export const TOKEN_ERROR_CODE = 4000;
-export const OTP_ERROR_CODE = 5000;
-export const LOGOUT_ERROR_CODE = 6000;
-export const WALLET_ERROR_CODE = 7000;
-export const TRAN_ERROR_CODE = 8000;
-export const USER_ERROR_CODE = 9000;
-export const PAYMENT_ERROR_CODE = 10000;
-export const PHONE_ERROR_CODE = 11000;
-export const ORDER_ERROR_CODE = 12000;
-export const DNPAY_ERROR_CODE = 13000;
-
 export const APP_ERRORS = {
-  // 10xx: AUTHENTICATION (Xác thực)
-  AUTH: {
-    UNAUTHORIZED: 1000, // Chưa đăng nhập
-    TOKEN_EXPIRED: 1001, // Token hết hạn
-    TOKEN_INVALID: 1002, // Token không hợp lệ
-    REFRESH_TOKEN_FAILED: 1003, // Refresh token không thành công
-    SESSION_TERMINATED: 1004, // Phiên làm việc bị ngắt (đăng nhập nơi khác)
-    PERMISSION_DENIED: 1005, // Không có quyền truy cập (403 Forbidden)
-  },
-
-  // 11xx: ACCOUNT & USER (Tài khoản)
-  USER: {
-    NOT_FOUND: 1100, // Không tìm thấy người dùng
-    ALREADY_EXISTS: 1101, // Người dùng đã tồn tại
-    ACCOUNT_LOCKED: 1102, // Tài khoản bị khóa
-    ACCOUNT_NOT_VERIFIED: 1103, // Tài khoản chưa xác thực (Email/Phone)
-    INVALID_CREDENTIALS: 1104, // Sai email hoặc mật khẩu
-    WEAK_PASSWORD: 1105, // Mật khẩu quá yếu
-  },
-
-  // 12xx: VALIDATION & INPUT (Dữ liệu đầu vào)
-  VALIDATION: {
-    BAD_REQUEST: 1200, // Dữ liệu gửi lên không đúng cấu trúc
-    MISSING_FIELD: 1201, // Thiếu trường thông tin bắt buộc
-    INVALID_FORMAT: 1202, // Sai định dạng (Regex fail)
-    FILE_TOO_LARGE: 1203, // File quá dung lượng
-    UNSUPPORTED_MEDIA: 1204, // Định dạng file không hỗ trợ
-    CONFLICT: 1205, // Truong hop trung lap dữ liệu (Conflict)
-    NOT_FOUND: 1206, // Không tìm thấy dữ liệu
-    MAX_LIMIT_REACHED: 1207, // Đạt giới hạn tối đa cho phép
-  },
-
-  // 13xx: OTP & VERIFICATION (Xác thực danh tính)
-  VERIFY: {
-    OTP_EXPIRED: 1300, // Mã OTP hết hạn
-    OTP_INCORRECT: 1301, // Sai mã OTP
-    TOO_MANY_REQUESTS: 1302, // Gửi yêu cầu quá nhanh/nhiều
-    LIMIT_REACHED: 1303, // Vượt quá số lần thử cho phép
-  },
-
-  // 20xx: TRANSACTION & WALLET (Giao dịch & Ví)
-  FINANCE: {
-    INSUFFICIENT_BALANCE: 2000, // Không đủ số dư
-    WALLET_LOCKED: 2001, // Ví bị phong tỏa
-    TRANSACTION_FAILED: 2002, // Giao dịch thất bại
-    DUPLICATE_TRANSACTION: 2003, // Giao dịch trùng lặp (Idempotency)
-    INVALID_CURRENCY: 2004, // Đơn vị tiền tệ không hợp lệ
-    LIMIT_EXCEEDED: 2005, // Vượt hạn mức giao dịch trong ngày
-  },
-
-  // 30xx: ORDER & PAYMENT (Đơn hàng & Thanh toán)
-  PAYMENT: {
-    ORDER_NOT_FOUND: 3000, // Không tìm thấy đơn hàng
-    ORDER_EXPIRED: 3001, // Đơn hàng đã quá hạn thanh toán
-    PAYMENT_REJECTED: 3002, // Thẻ/Cổng thanh toán từ chối
-    GATEWAY_TIMEOUT: 3003, // Cổng thanh toán phản hồi chậm
-    PROVIDER_MAINTENANCE: 3004, // Đối tác thanh toán đang bảo trì
-  },
-
-  // 9xxx: SYSTEM ERRORS (Lỗi hệ thống)
   SYSTEM: {
-    INTERNAL_ERROR: 9000, // Lỗi Server (500)
-    SERVICE_UNAVAILABLE: 9001, // Dịch vụ tạm thời không khả dụng
-    DATABASE_ERROR: 9002, // Lỗi truy vấn cơ sở dữ liệu
-    THIRD_PARTY_ERROR: 9003, // Lỗi từ bên thứ 3 (API ngoài)
-    MAINTENANCE_MODE: 9999, // Hệ thống đang bảo trì toàn bộ
+    SYS_UNKNOWN: {
+      code: 1000,
+      description: 'Unknown system error',
+    },
+    SYS_MAINTENANCE: {
+      code: 1001,
+      description: 'System is under scheduled maintenance',
+    },
+    SYS_RATE_LIMIT: {
+      code: 1002,
+      description: 'Client is rate limited due to calling API too quickly',
+    },
+    SYS_DB_CONNECTION: {
+      code: 1003,
+      description: 'Cannot connect to the database',
+    },
+    SYS_DB_QUERY_FAIL: {
+      code: 1004,
+      description: 'Database query error (Syntax or Timeout)',
+    },
+    SYS_EXTERNAL_TIMEOUT: {
+      code: 1005,
+      description: 'Timeout waiting for response from third-party service',
+    },
+    SYS_VERSION_DEPRECATED: {
+      code: 1006,
+      description: 'This API version is deprecated, please upgrade the app',
+    },
+  },
+  AUTH: {
+    AUTH_INVALID_TOKEN: {
+      code: 1100,
+      description: 'Token is invalid or has been revoked',
+    },
+    AUTH_EXPIRED_TOKEN: {
+      code: 1101,
+      description: 'Token has expired (Refresh Token required)',
+    },
+    AUTH_WRONG_CREDENTIALS: {
+      code: 1102,
+      description: 'Incorrect email or password',
+    },
+    AUTH_MISSING_PERMISSION: {
+      code: 1103,
+      description: 'No access permission (Insufficient role)',
+    },
+    AUTH_ACCOUNT_LOCKED: {
+      code: 1104,
+      description: 'Account locked due to violation or security reasons',
+    },
+    AUTH_EMAIL_UNVERIFIED: {
+      code: 1105,
+      description: 'Email not verified via OTP/Link',
+    },
+    AUTH_OTP_INVALID: {
+      code: 1106,
+      description: 'OTP code is invalid',
+    },
+    AUTH_OTP_EXPIRED: {
+      code: 1107,
+      description: 'OTP code has expired',
+    },
+    AUTH_RECOVERY_FAIL: {
+      code: 1108,
+      description: 'Password recovery request is invalid or has expired',
+    },
+  },
+  ESIM: {
+    ESIM_NOT_FOUND: {
+      code: 1200,
+      description: 'Data plan does not exist in the system',
+    },
+    ESIM_OUT_OF_STOCK: {
+      code: 1201,
+      description: 'No QR code (Profile) left in stock',
+    },
+    ESIM_INCOMPATIBLE: {
+      code: 1202,
+      description: 'Device not supported (Based on IMEI/Model)',
+    },
+    ESIM_REGION_RESTRICT: {
+      code: 1203,
+      description: 'Data plan not available in this country',
+    },
+    ESIM_VENDOR_OFFLINE: {
+      code: 1204,
+      description: 'eSIM provider (Airalo, etc.) is under maintenance',
+    },
+    ESIM_INVALID_DATA_PLAN: {
+      code: 1205,
+      description: 'Invalid data plan configuration (Capacity, usage days)',
+    },
+    ESIM_DUPLICATE_ORDER: {
+      code: 1206,
+      description: 'Duplicate request for the same device',
+    },
+    ESIM_ACTIVATION_FAIL: {
+      code: 1207,
+      description: 'Technical error when activating profile from vendor',
+    },
+    ESIM_PROFILE_EXPIRED: {
+      code: 1208,
+      description: 'Activation code expired but not used',
+    },
+  },
+  PAYMENT: {
+    PAY_INIT_FAIL: {
+      code: 1300,
+      description: 'Failed to initialize transaction with PayPal',
+    },
+    PAY_CANCELLED: {
+      code: 1301,
+      description: 'User cancelled on PayPal page',
+    },
+    PAY_INSUFFICIENT: {
+      code: 1302,
+      description: 'PayPal account has insufficient funds',
+    },
+    PAY_DECLINED: {
+      code: 1303,
+      description: 'Credit card/Bank declined the transaction',
+    },
+    PAY_CAPTURE_FAIL: {
+      code: 1304,
+      description: 'Unable to complete capture after authorization',
+    },
+    PAY_CURRENCY_INVALID: {
+      code: 1305,
+      description: 'Currency does not match system configuration',
+    },
+    PAY_ORDER_EXPIRED: {
+      code: 1306,
+      description: 'Order expired (Checkout timeout)',
+    },
+    PAY_REFUND_FAIL: {
+      code: 1307,
+      description: 'Error occurred during automatic refund',
+    },
+    PAY_DISPUTE_OPENED: {
+      code: 1308,
+      description: 'Order is under dispute on PayPal',
+    },
+    PAY_FRAUD_DETECTED: {
+      code: 1309,
+      description: 'PayPal flagged transaction as potentially fraudulent',
+    },
+  },
+  VALIDATION: {
+    VAL_REQUIRED: {
+      code: 1500,
+      description: 'Required field is empty',
+    },
+    VAL_INVALID_EMAIL: {
+      code: 1501,
+      description: 'Invalid email format',
+    },
+    VAL_INVALID_IMEI: {
+      code: 1502,
+      description: 'IMEI number must be exactly 15 digits',
+    },
+    VAL_TOO_SHORT: {
+      code: 1503,
+      description: 'Data is shorter than the minimum length',
+    },
+    VAL_TOO_LONG: {
+      code: 1504,
+      description: 'Data is longer than the maximum length',
+    },
+    VAL_INVALID_DATE: {
+      code: 1505,
+      description: 'Invalid date format',
+    },
+    VAL_NUMERIC_ONLY: {
+      code: 1506,
+      description: 'Only numeric values are allowed',
+    },
+  },
+  ORDER: {
+    ORDER_NOT_FOUND: {
+      code: 1600,
+      description: 'Order code not found',
+    },
+    ORDER_STATUS_INVALID: {
+      code: 1601,
+      description: 'Order status does not allow this operation',
+    },
+    ORDER_MAIL_SEND_FAIL: {
+      code: 1602,
+      description: 'Transaction succeeded but failed to send email with QR',
+    },
+    ORDER_LIMIT_REACHED: {
+      code: 1603,
+      description: 'User has exceeded the allowed purchase quantity per day',
+    },
   },
 };
 

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './apis/auth/auth.module';
@@ -15,6 +15,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { ALSModule } from './common/ALS/als.module';
 import { ALSInterceptor } from './common/interceptors/als.interceptor';
+import { AppExceptionFilter } from './common/filter/app-exception.filter';
 
 @Module({
   imports: [
@@ -49,6 +50,10 @@ import { ALSInterceptor } from './common/interceptors/als.interceptor';
     {
       provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: AppExceptionFilter,
     },
     {
       provide: APP_INTERCEPTOR,
