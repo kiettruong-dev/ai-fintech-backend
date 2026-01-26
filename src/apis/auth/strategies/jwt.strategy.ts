@@ -1,0 +1,50 @@
+import { ExtractJwt, Strategy } from 'passport-jwt';
+import { PassportStrategy } from '@nestjs/passport';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Cache } from 'cache-manager';
+import { RedisKey } from '@/common/enums/redis-key.enum';
+import { UserDecoratorType } from '@/common/decorators/user.decorator';
+
+export interface JwtPayload {
+  sub: string;
+  role: string;
+  code: string;
+  email: string;
+  status: string;
+}
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+  constructor(
+    configService: ConfigService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+  ) {
+    super({
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ignoreExpiration: false,
+      secretOrKey: configService.get<string>('JWT_SECRET'),
+    });
+  }
+
+  async validate(payload: JwtPayload): Promise<UserDecoratorType> {
+    try {
+      const isExpire = await this.cacheManager.get(
+        `${RedisKey.AUTH_SESSION}:${payload.sub}`,
+      );
+      if (!isExpire) {
+        throw new UnauthorizedException('Invalid token or Session expired');
+      }
+      return {
+        id: payload.sub,
+        code: payload.code,
+        email: payload.email,
+        role: payload.role,
+        status: payload.status,
+      };
+    } catch (error) {
+      throw error;
+    }
+  }
+}

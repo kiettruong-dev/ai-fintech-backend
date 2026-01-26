@@ -1,0 +1,218 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = env("PRISMA_OUTPUT_DIR")
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+model User {
+  id         String          @id @default(uuid())
+  code       String          @unique
+  email      String          @unique
+  password   String
+  status     String          @default("PENDING")
+  roleId     Int
+  role       Role            @relation(fields: [roleId], references: [id])
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  lastLogin  DateTime        @default(now())
+  PaymentFee PaymentConfig[]
+  Refund     Refund[]
+  Customers  Customer[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model Customer {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  fullName       String
+  country        String?
+  phone          String?
+  address        String?
+  statusPurchase String   @default("UNVERIFIED")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  orders         Order[]
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id])
+
+  @@map("customers")
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  code        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  metadata    Json?
+  users       User[]
+
+  @@map("roles")
+}
+
+model PaymentConfig {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  name          String
+  method        String
+  currency      String
+  minFee        Decimal  @db.Decimal(18, 6)
+  maxFee        Decimal  @db.Decimal(18, 6)
+  feePercent    Decimal  @db.Decimal(8, 5)
+  status        String   @default("ACTIVE")
+  isFeeActive   String   @default("ACTIVE")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  updatedBy     String?
+  updatedByUser User?    @relation(fields: [updatedBy], references: [id])
+  Order         Order[]
+  Refund        Refund[]
+
+  @@unique([name, method, currency])
+  @@index([name])
+  @@index([currency])
+  @@index([updatedBy])
+  @@map("paymentConfigs")
+}
+
+model Order {
+  id             Int            @id @default(autoincrement())
+  code           String         @unique
+  customerId     String
+  customer       Customer       @relation(fields: [customerId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  totalAmount    Float
+  description    String?
+  status         String         @default("ORDER_PENDING_PAYMENT")
+  currency       String         @default("USD")
+  paymentMethod  String
+  paymentUrl     String?
+  paymentId      String?
+  expiredTime    DateTime?
+  requestId      String?
+  originalAmount Float?
+  feeAmount      Float?         @default(0)
+  orderItems     OrderItem[]
+  paymentConfig  PaymentConfig? @relation(fields: [paymentMethod], references: [id])
+  refund         Refund[]
+  email          String?
+  metadata       Json?
+
+  @@index([requestId, paymentId])
+  @@index([requestId])
+  @@index([customerId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             Int      @id @default(autoincrement())
+  orderId        Int
+  order          Order    @relation(fields: [orderId], references: [id])
+  bundle         String
+  quantity       Int
+  price          Float
+  description    String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  orderReference String?
+  metadata       Json?
+
+  @@index([orderId])
+  @@index([orderReference])
+  @@map("orderItems")
+}
+
+model Refund {
+  id                        String         @id @default(uuid())
+  code                      String         @unique
+  orderId                   Int
+  order                     Order          @relation(fields: [orderId], references: [id])
+  amount                    Float
+  currency                  String         @default("USD")
+  refunder                  String
+  user                      User           @relation(fields: [refunder], references: [id])
+  paymentMethod             String?
+  paymentConfig             PaymentConfig? @relation(fields: [paymentMethod], references: [id])
+  refundMethod              String         @default("GPAY_WALLET_TO_BANK")
+  accountNumber             String?
+  type                      String?
+  fullName                  String?
+  bankCode                  String?
+  transferStatus            String         @default("CREATED")
+  message                   String?
+  transferId                String?
+  paypalOrderId             String?
+  transferCreatedTime       DateTime?
+  transferStatusUpdatedTime DateTime?
+  transferStatusUpdatedBy   String?
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+  reason                    String?
+  metadata                  Json?
+
+  @@index([orderId])
+  @@index([refunder])
+  @@index([paymentMethod])
+  @@map("refunds")
+}
+
+model Bank {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  bin       String   @unique
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  metadata  Json?
+
+  @@map("banks")
+}
+
+model DeviceBrand {
+  id        Int           @id @default(autoincrement())
+  name      String        @unique
+  status    String        @default("ACTIVE")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  metadata  Json?
+  products  DeviceModel[]
+
+  @@map("deviceBrands")
+}
+
+model DeviceModel {
+  id            Int         @id @default(autoincrement())
+  name          String
+  brandId       Int
+  brand         DeviceBrand @relation(fields: [brandId], references: [id])
+  searchSuggest String?
+  note          String?
+  status        String      @default("SUPPORTING")
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  metadata      Json?
+
+  @@index([brandId])
+  @@index([name])
+  @@map("deviceModels")
+}
