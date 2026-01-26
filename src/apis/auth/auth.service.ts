@@ -15,7 +15,7 @@ import { JwtPayload } from './strategies/jwt.strategy';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { SessionService } from './session/session.service';
 import { UserService } from '../user/user.service';
-import { UserStatus } from '@/common/enums/user.enum';
+import { USER_STATUS } from '@/common/enums/user.enum';
 import { UserDecoratorType } from '@/common/decorators/user.decorator';
 import { SecurityService } from '@/common/security/security.service';
 import { APP_ERRORS } from '@/common/constants/error-code.constant';
@@ -41,7 +41,7 @@ export class AuthService {
       return null;
     }
     // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
-    if (user.status !== UserStatus.ACTIVE) {
+    if (user.status !== USER_STATUS.ACTIVE) {
       return null;
     }
     const isValidPassword = await compare(password, user.password);

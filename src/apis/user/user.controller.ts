@@ -1,4 +1,11 @@
-import { Controller, Get, HttpStatus, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -10,11 +17,33 @@ import { ProfileDto } from './dto/profile.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
 import { ApiResponseWithData } from '@/common/decorators/app-response.decorator';
+import { Public } from '@/common/decorators/public.decorator';
+import { Throttle } from '@nestjs/throttler';
+import { RegisterDto } from './dto/register.dto';
 
 @ApiTags('User')
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
+
+  @ApiOperation({ summary: 'Register a new user' })
+  // @ApiResponseWithData(RegisterUserResponseDto, {
+  //   status: HttpStatusCode.Created,
+  //   description:
+  //     'User registered successfully, OTP has been sent to your email.',
+  //   message: 'OTP has been sent to your email.',
+  // })
+  @Public()
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60000,
+    },
+  })
+  @Post('register')
+  async registerUser(@Body() registerDto: RegisterDto) {
+    return this.userService.registerUser(registerDto);
+  }
 
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user profile' })

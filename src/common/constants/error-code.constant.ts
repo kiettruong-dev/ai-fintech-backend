@@ -147,6 +147,32 @@ export const APP_ERRORS = {
       description: 'PayPal flagged transaction as potentially fraudulent',
     },
   },
+  USER: {
+    USER_NOT_FOUND: {
+      code: 1400,
+      description: 'User account does not exist',
+    },
+    USER_ALREADY_EXISTS: {
+      code: 1401,
+      description: 'User with given email already exists',
+    },
+    USER_PASSWORD_WEAK: {
+      code: 1402,
+      description: 'Password does not meet security requirements',
+    },
+    USER_PROFILE_INCOMPLETE: {
+      code: 1403,
+      description: 'User profile is incomplete',
+    },
+    USER_UNAUTHORIZED_ACTION: {
+      code: 1404,
+      description: 'User not authorized to perform this action',
+    },
+    USER_STATUS_INVALID: {
+      code: 1405,
+      description: 'User account status does not allow this operation',
+    },
+  },
   VALIDATION: {
     VAL_REQUIRED: {
       code: 1500,

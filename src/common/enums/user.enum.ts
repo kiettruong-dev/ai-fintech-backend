@@ -1,4 +1,11 @@
-export enum UserStatus {
+export enum USER_STATUS {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
+  PENDING = 'PENDING',
+}
+
+export enum CUSTOMER_STATUS {
+  UNVERIFIED = 'UNVERIFIED',
+  VERIFIED = 'VERIFIED',
+  BLOCKED = 'BLOCKED',
 }
