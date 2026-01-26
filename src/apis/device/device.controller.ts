@@ -5,12 +5,14 @@ import { DeviceService } from './device.service';
 import { GetDeviceDto } from './get-device.dto';
 import { AppResponseWithPagination } from '@/common/app-response';
 import { DeviceModel } from '@/prisma/generated/prisma/client';
+import { Public } from '@/common/decorators/public.decorator';
 
 @ApiTags('Devices')
 @Controller('devices')
 export class DeviceController {
   constructor(private readonly deviceService: DeviceService) {}
 
+  @Public()
   @ApiOperation({ summary: 'Get supported devices' })
   @ApiResponse({
     status: HttpStatus.OK,
