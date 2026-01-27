@@ -9,13 +9,15 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { UserModule } from '../user/user.module';
 import { SecurityModule } from '@/common/security/security.module';
 import { PrismaModule } from '@/prisma/prisma.module';
+import { OtpModule } from '../otp/otp.module';
+import { GoogleAuthService } from './google-auth.service';
 
 @Module({
   imports: [
     UserModule,
     SessionModule,
     SecurityModule,
-
+    OtpModule,
     HttpModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         baseURL: configService.get('GOOGLE_BASE_URL'),
@@ -25,7 +27,7 @@ import { PrismaModule } from '@/prisma/prisma.module';
     PrismaModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, LocalStrategy, JwtStrategy],
-  exports: [AuthService],
+  providers: [AuthService, LocalStrategy, JwtStrategy, GoogleAuthService],
+  exports: [AuthService, GoogleAuthService],
 })
 export class AuthModule {}

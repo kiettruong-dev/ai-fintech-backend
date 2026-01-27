@@ -23,7 +23,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
     data: any;
     message: string;
     timestamp: string;
-    trace_id: string;
+    traceId: string;
   } {
     if (
       data?.total !== undefined &&
@@ -45,7 +45,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
         },
         message: message,
         timestamp: new Date().toISOString(),
-        trace_id: traceId,
+        traceId: traceId,
       };
     }
     return {
@@ -53,7 +53,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
       data,
       message: message,
       timestamp: new Date().toISOString(),
-      trace_id: traceId,
+      traceId: traceId,
     };
   }
 

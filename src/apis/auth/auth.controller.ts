@@ -1,8 +1,10 @@
 import {
+  Body,
   // Body,
   Controller,
   Delete,
   HttpStatus,
+  Patch,
   Post,
   Req,
   Res,
@@ -24,6 +26,11 @@ import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
 import { ApiResponseWithData } from '@/common/decorators/app-response.decorator';
 import { ACCESS_KEY, REFRESH_KEY } from '@/common/constants/auth.constant';
 import { Public } from '@/common/decorators/public.decorator';
+import { Throttle } from '@nestjs/throttler';
+import { RequestForgotPasswordDto } from './dto/request-forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { LoginGoogleDto } from './dto/login-google.dto';
+import { roles } from 'prisma/production-data-init/role';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -130,11 +137,8 @@ export class AuthController {
       maxAge: cookieExpiresIn,
     });
     return {
-      data: {
-        accessToken: accessToken,
-      },
+      accessToken: accessToken,
       message: 'Token refreshed successfully',
-      statusCode: HttpStatus.OK,
     };
   }
 
@@ -161,9 +165,70 @@ export class AuthController {
       },
     },
   })
-  @Delete('logout')
-  logout(@User() user: UserDecoratorType) {
-    return this.authService.logout(user);
+  @Post('logout')
+  async logout(
+    @User() user: UserDecoratorType,
+    @Res({ passthrough: true }) res: Response,
+    @Req() req: Request,
+  ) {
+    const sessionId = req.cookies.ataift;
+    if (!sessionId) {
+      return { message: 'Logout failed' };
+    }
+    await this.authService.logout(user, sessionId);
+    res.clearCookie(REFRESH_KEY, {
+      path: '/',
+    });
+    res.clearCookie(ACCESS_KEY, {
+      path: '/',
+    });
+    return { message: 'Logout successfully' };
+  }
+
+  @Public()
+  @Post('forgot-password')
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60000,
+    },
+  })
+  forgotPasswordRequest(@Body() body: RequestForgotPasswordDto) {
+    return this.authService.forgotPasswordRequest(body);
+  }
+
+  @Public()
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60000,
+    },
+  })
+  @Patch('reset-password')
+  resetPassword(@Body() body: ResetPasswordDto) {
+    return this.authService.resetPassword(body);
+  }
+
+  @Public()
+  @Post('google')
+  async googleAuth(
+    @Body() body: LoginGoogleDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { accessToken, refreshToken, role, sessionId } =
+      await this.authService.loginGoogle(body);
+    const cookieExpiresIn = this.configService.get('jwt.expiresInRefresh');
+    const { maskedRefreshToken } =
+      await this.authService.maskRefreshToken(refreshToken);
+    res.cookie(REFRESH_KEY, maskedRefreshToken, {
+      ...this.configCookieOptions,
+      maxAge: cookieExpiresIn,
+    });
+    res.cookie(ACCESS_KEY, sessionId, {
+      ...this.configCookieOptions,
+      maxAge: cookieExpiresIn,
+    });
+    return { accessToken, role, message: 'Login with Google successful' };
   }
 
   // @ApiOperation({ summary: 'Login with Google for customer' })

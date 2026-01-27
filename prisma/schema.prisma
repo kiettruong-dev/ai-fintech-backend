@@ -23,7 +23,8 @@ model User {
   id         String          @id @default(uuid())
   code       String          @unique
   email      String          @unique
-  password   String
+  password   String?
+  method     String          @default("MANUAL")
   status     String          @default("PENDING")
   roleId     Int
   role       Role            @relation(fields: [roleId], references: [id])

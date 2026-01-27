@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString } from 'class-validator';
-import { Role } from '@/common/enums/role.enum';
+import { ROLE } from '@/common/enums/role.enum';
 
 export class LoginDto {
   @ApiProperty({
@@ -25,7 +25,7 @@ export class LoginResponseDto {
   @ApiProperty({
     example: 'admin',
     description: 'User role',
-    enum: Role,
+    enum: ROLE,
   })
   role: string;
 }

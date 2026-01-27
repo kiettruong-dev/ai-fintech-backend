@@ -66,6 +66,10 @@ export const APP_ERRORS = {
       code: 1108,
       description: 'Password recovery request is invalid or has expired',
     },
+    AUTH_INVALID_GOOGLE_TOKEN: {
+      code: 1109,
+      description: 'Invalid Google token',
+    },
   },
   ESIM: {
     ESIM_NOT_FOUND: {
@@ -171,6 +175,14 @@ export const APP_ERRORS = {
     USER_STATUS_INVALID: {
       code: 1405,
       description: 'User account status does not allow this operation',
+    },
+    USER_PASSWORD_NOT_SET: {
+      code: 1406,
+      description: 'Password not set. Use set password first',
+    },
+    USER_INCORRECT_PASSWORD: {
+      code: 1407,
+      description: 'Old password is incorrect',
     },
   },
   VALIDATION: {

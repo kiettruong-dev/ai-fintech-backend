@@ -30,7 +30,7 @@ export class AppExceptionFilter implements ExceptionFilter {
       details: any;
     };
     timestamp: string;
-    trace_id: string;
+    traceId: string;
   } {
     return {
       success: false,
@@ -40,7 +40,7 @@ export class AppExceptionFilter implements ExceptionFilter {
         details: details,
       },
       timestamp: new Date().toISOString(),
-      trace_id: traceId,
+      traceId: traceId,
     };
   }
   catch(exception: any, host: ArgumentsHost) {
