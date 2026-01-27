@@ -24,6 +24,11 @@ async function bootstrap() {
     }),
   );
 
+  app.enableCors({
+    origin: '*',
+    credentials: true,
+  });
+
   const logger = app.get(Logger);
   app.useLogger(logger);
 
