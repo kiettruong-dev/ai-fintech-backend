@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "users" ADD COLUMN     "method" TEXT NOT NULL DEFAULT 'MANUAL',
+ALTER COLUMN "password" DROP NOT NULL;

@@ -20,13 +20,6 @@ export class OtpController {
   }
 
   @Public()
-  @Post('resend/login')
-  reSendOTPLogin(@Body() { email }: ResendOtpDto) {
-    const service = SERVICE_OTP.LOGIN;
-    return this.otpService.sendOTP(email, service, undefined, true);
-  }
-
-  @Public()
   @Post('resend/forgot-password')
   async reSendOTPForgotPassword(@Body() { email }: ResendOtpDto) {
     const service = SERVICE_OTP.RESET_PASSWORD;

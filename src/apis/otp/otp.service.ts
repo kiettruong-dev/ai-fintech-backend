@@ -55,8 +55,9 @@ export class OtpService {
         if (lastRequest) {
           throw new HttpException(
             {
+              message: 'Too many requests. Please try again later.',
               code: APP_ERRORS.SYSTEM.SYS_RATE_LIMIT.code,
-              message: `You can request an OTP in ${
+              details: `You can request an OTP in ${
                 ttlLastRequest / 1000 - (currentTime - lastRequest)
               } seconds`,
             },

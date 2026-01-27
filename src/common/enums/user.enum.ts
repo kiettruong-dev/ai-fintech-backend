@@ -9,3 +9,8 @@ export enum CUSTOMER_STATUS {
   VERIFIED = 'VERIFIED',
   BLOCKED = 'BLOCKED',
 }
+
+export enum AUTH_METHOD {
+  MANUAL = 'MANUAL',
+  GOOGLE = 'GOOGLE',
+}

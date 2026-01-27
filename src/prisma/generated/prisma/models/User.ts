@@ -39,6 +39,7 @@ export type UserMinAggregateOutputType = {
   code: string | null
   email: string | null
   password: string | null
+  method: string | null
   status: string | null
   roleId: number | null
   createdAt: Date | null
@@ -51,6 +52,7 @@ export type UserMaxAggregateOutputType = {
   code: string | null
   email: string | null
   password: string | null
+  method: string | null
   status: string | null
   roleId: number | null
   createdAt: Date | null
@@ -63,6 +65,7 @@ export type UserCountAggregateOutputType = {
   code: number
   email: number
   password: number
+  method: number
   status: number
   roleId: number
   createdAt: number
@@ -85,6 +88,7 @@ export type UserMinAggregateInputType = {
   code?: true
   email?: true
   password?: true
+  method?: true
   status?: true
   roleId?: true
   createdAt?: true
@@ -97,6 +101,7 @@ export type UserMaxAggregateInputType = {
   code?: true
   email?: true
   password?: true
+  method?: true
   status?: true
   roleId?: true
   createdAt?: true
@@ -109,6 +114,7 @@ export type UserCountAggregateInputType = {
   code?: true
   email?: true
   password?: true
+  method?: true
   status?: true
   roleId?: true
   createdAt?: true
@@ -207,7 +213,8 @@ export type UserGroupByOutputType = {
   id: string
   code: string
   email: string
-  password: string
+  password: string | null
+  method: string
   status: string
   roleId: number
   createdAt: Date
@@ -242,7 +249,8 @@ export type UserWhereInput = {
   id?: Prisma.StringFilter<"User"> | string
   code?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  password?: Prisma.StringFilter<"User"> | string
+  password?: Prisma.StringNullableFilter<"User"> | string | null
+  method?: Prisma.StringFilter<"User"> | string
   status?: Prisma.StringFilter<"User"> | string
   roleId?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -258,7 +266,8 @@ export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   code?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  password?: Prisma.SortOrderInput | Prisma.SortOrder
+  method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -277,7 +286,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
-  password?: Prisma.StringFilter<"User"> | string
+  password?: Prisma.StringNullableFilter<"User"> | string | null
+  method?: Prisma.StringFilter<"User"> | string
   status?: Prisma.StringFilter<"User"> | string
   roleId?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -293,7 +303,8 @@ export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   code?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  password?: Prisma.SortOrderInput | Prisma.SortOrder
+  method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -313,7 +324,8 @@ export type UserScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"User"> | string
   code?: Prisma.StringWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
-  password?: Prisma.StringWithAggregatesFilter<"User"> | string
+  password?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  method?: Prisma.StringWithAggregatesFilter<"User"> | string
   status?: Prisma.StringWithAggregatesFilter<"User"> | string
   roleId?: Prisma.IntWithAggregatesFilter<"User"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -325,7 +337,8 @@ export type UserCreateInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -340,7 +353,8 @@ export type UserUncheckedCreateInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   roleId: number
   createdAt?: Date | string
@@ -355,7 +369,8 @@ export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -370,7 +385,8 @@ export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -385,7 +401,8 @@ export type UserCreateManyInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   roleId: number
   createdAt?: Date | string
@@ -397,7 +414,8 @@ export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,7 +426,8 @@ export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -421,6 +440,7 @@ export type UserCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -437,6 +457,7 @@ export type UserMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -449,6 +470,7 @@ export type UserMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -482,6 +504,10 @@ export type UserScalarRelationFilter = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -588,7 +614,8 @@ export type UserCreateWithoutCustomersInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -602,7 +629,8 @@ export type UserUncheckedCreateWithoutCustomersInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   roleId: number
   createdAt?: Date | string
@@ -632,7 +660,8 @@ export type UserUpdateWithoutCustomersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -646,7 +675,8 @@ export type UserUncheckedUpdateWithoutCustomersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -660,7 +690,8 @@ export type UserCreateWithoutRoleInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -674,7 +705,8 @@ export type UserUncheckedCreateWithoutRoleInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -717,7 +749,8 @@ export type UserScalarWhereInput = {
   id?: Prisma.StringFilter<"User"> | string
   code?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  password?: Prisma.StringFilter<"User"> | string
+  password?: Prisma.StringNullableFilter<"User"> | string | null
+  method?: Prisma.StringFilter<"User"> | string
   status?: Prisma.StringFilter<"User"> | string
   roleId?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -729,7 +762,8 @@ export type UserCreateWithoutPaymentFeeInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -743,7 +777,8 @@ export type UserUncheckedCreateWithoutPaymentFeeInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   roleId: number
   createdAt?: Date | string
@@ -773,7 +808,8 @@ export type UserUpdateWithoutPaymentFeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -787,7 +823,8 @@ export type UserUncheckedUpdateWithoutPaymentFeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -801,7 +838,8 @@ export type UserCreateWithoutRefundInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -815,7 +853,8 @@ export type UserUncheckedCreateWithoutRefundInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   roleId: number
   createdAt?: Date | string
@@ -845,7 +884,8 @@ export type UserUpdateWithoutRefundInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -859,7 +899,8 @@ export type UserUncheckedUpdateWithoutRefundInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -873,7 +914,8 @@ export type UserCreateManyRoleInput = {
   id?: string
   code: string
   email: string
-  password: string
+  password?: string | null
+  method?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -884,7 +926,8 @@ export type UserUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -898,7 +941,8 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -912,7 +956,8 @@ export type UserUncheckedUpdateManyWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  method?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -973,6 +1018,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   code?: boolean
   email?: boolean
   password?: boolean
+  method?: boolean
   status?: boolean
   roleId?: boolean
   createdAt?: boolean
@@ -990,6 +1036,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   code?: boolean
   email?: boolean
   password?: boolean
+  method?: boolean
   status?: boolean
   roleId?: boolean
   createdAt?: boolean
@@ -1003,6 +1050,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   code?: boolean
   email?: boolean
   password?: boolean
+  method?: boolean
   status?: boolean
   roleId?: boolean
   createdAt?: boolean
@@ -1016,6 +1064,7 @@ export type UserSelectScalar = {
   code?: boolean
   email?: boolean
   password?: boolean
+  method?: boolean
   status?: boolean
   roleId?: boolean
   createdAt?: boolean
@@ -1023,7 +1072,7 @@ export type UserSelectScalar = {
   lastLogin?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "email" | "password" | "status" | "roleId" | "createdAt" | "updatedAt" | "lastLogin", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "email" | "password" | "method" | "status" | "roleId" | "createdAt" | "updatedAt" | "lastLogin", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   PaymentFee?: boolean | Prisma.User$PaymentFeeArgs<ExtArgs>
@@ -1050,7 +1099,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     id: string
     code: string
     email: string
-    password: string
+    password: string | null
+    method: string
     status: string
     roleId: number
     createdAt: Date
@@ -1487,6 +1537,7 @@ export interface UserFieldRefs {
   readonly code: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly password: Prisma.FieldRef<"User", 'String'>
+  readonly method: Prisma.FieldRef<"User", 'String'>
   readonly status: Prisma.FieldRef<"User", 'String'>
   readonly roleId: Prisma.FieldRef<"User", 'Int'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>

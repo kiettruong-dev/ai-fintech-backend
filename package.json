@@ -24,6 +24,7 @@
     "seed": "ts-node -r tsconfig-paths/register --project tsconfig.json prisma/seed.ts",
     "seed:prod": "prisma db seed",
     "makemigrations:deploy": "prisma migrate deploy",
+    "makemigrations:reset": "prisma migrate reset",
     "makemigrations:create": "bash scripts/create-migration.sh"
   },
   "dependencies": {
@@ -53,6 +54,7 @@
     "dotenv": "^17.2.3",
     "eslint-plugin-import": "^2.32.0",
     "fuse.js": "^7.1.0",
+    "google-auth-library": "^10.5.0",
     "nestjs-pino": "^4.4.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
