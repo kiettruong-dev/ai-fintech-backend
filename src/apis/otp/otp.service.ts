@@ -9,8 +9,7 @@ import {
 import { Cache } from 'cache-manager';
 import { randomBytes } from 'crypto';
 import { APP_ERRORS } from 'src/common/constants/error-code.constant';
-import { RedisTtl } from '@/common/constants/redis.constant';
-import { RedisKey } from '@/common/enums/redis-key.enum';
+import { RedisKey, RedisTtl } from '@/common/enums/redis-key.enum';
 import { MAILER_SERVICE } from '@/common/constants/service-token.constant';
 import { SESService } from '@/core/mailer/ses.service';
 

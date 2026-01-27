@@ -17,6 +17,7 @@ import { ALSModule } from './common/ALS/als.module';
 import { ALSInterceptor } from './common/interceptors/als.interceptor';
 import { AppExceptionFilter } from './common/filter/app-exception.filter';
 import { MailModule } from './core/mailer/mail.module';
+import { EsimModule } from './apis/esim/esim.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { MailModule } from './core/mailer/mail.module';
     SessionModule,
     UserModule,
     DeviceModule,
+    EsimModule,
   ],
   controllers: [AppController],
   providers: [
