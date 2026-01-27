@@ -23,7 +23,6 @@ import { UserDecoratorType } from '@/common/decorators/user.decorator';
 import { SecurityService } from '@/common/security/security.service';
 import { APP_ERRORS } from '@/common/constants/error-code.constant';
 import { ROLE } from '@/common/enums/role.enum';
-import { RedisTtl, SERVICE_OTP } from '@/common/constants/redis.constant';
 import { OtpService } from '../otp/otp.service';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { RequestForgotPasswordDto } from './dto/request-forgot-password.dto';
@@ -31,6 +30,7 @@ import { GoogleAuthService } from './google-auth.service';
 import { PrismaService } from '@/prisma/prisma.service';
 import { generateCode } from '@/utils/helpers';
 import { LoginGoogleDto } from './dto/login-google.dto';
+import { RedisTtl, SERVICE_OTP } from '@/common/enums/redis-key.enum';
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);

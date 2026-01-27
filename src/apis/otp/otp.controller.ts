@@ -3,7 +3,7 @@ import { OtpService } from './otp.service';
 import { ResendOtpDto } from './dto/resend-otp.dto';
 import { UserService } from '../user/user.service';
 import { Public } from '@/common/decorators/public.decorator';
-import { RedisTtl, SERVICE_OTP } from '@/common/constants/redis.constant';
+import { RedisTtl, SERVICE_OTP } from '@/common/enums/redis-key.enum';
 
 @Controller('otp')
 export class OtpController {
