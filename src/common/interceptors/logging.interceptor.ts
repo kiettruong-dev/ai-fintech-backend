@@ -33,7 +33,7 @@ export class LoggingInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    this.logger.info(requestContext, 'Incoming request');
+    this.logger.info('Incoming request');
     return next.handle().pipe(
       tap((responseBody) => {
         const duration = Date.now() - now;
@@ -52,21 +52,10 @@ export class LoggingInterceptor implements NestInterceptor {
       }),
       catchError((err) => {
         const duration = Date.now() - now;
-        this.logger.error(
-          {
-            requestId: requestContext.requestId,
-            method: req.method,
-            url: req.url,
-            statusCode: err.status || 500,
-            duration: `${duration}ms`,
-            error: {
-              message: err.message,
-              stack: err.stack,
-              extra: err,
-            },
-          },
-          'Request failed',
-        );
+        this.logger.error('Request failed', {
+          error: err,
+          duration: `${duration}ms`,
+        });
         return throwError(() => err);
       }),
     );

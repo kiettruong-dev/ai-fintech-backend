@@ -1,15 +1,13 @@
 export enum GateWay {
-  CRYPTO = 'CRYPTO',
   PAYPAL = 'PAYPAL',
-  GPAY = 'GPAY',
 }
 
 export enum PaymentMethod {
   PAYPAL_CHECKOUT = 'PAYPAL_CHECKOUT',
 
-  VISA = 'VISA',
-  ATM = 'ATM',
-  QR = 'QR',
+  // VISA = 'VISA',
+  // ATM = 'ATM',
+  // QR = 'QR',
 }
 
 export enum StatusGateway {

@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { CacheModule } from '@nestjs/cache-manager';
+import { createKeyv } from '@keyv/redis';
 import { AppController } from './app.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './apis/auth/auth.module';
 import { UserModule } from './apis/user/user.module';
 import { SessionModule } from './apis/auth/session/session.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { CacheModule } from '@nestjs/cache-manager';
-import { createKeyv } from '@keyv/redis';
 import { JwtAuthGuard } from './apis/auth/guards/jwt-auth.guard';
 import { DeviceModule } from './apis/device/device.module';
 import { LoggerModule } from './core/logger/logger.module';
@@ -18,6 +18,10 @@ import { ALSInterceptor } from './common/interceptors/als.interceptor';
 import { AppExceptionFilter } from './common/filter/app-exception.filter';
 import { MailModule } from './core/mailer/mail.module';
 import { EsimModule } from './apis/esim/esim.module';
+import { OrdersModule } from './apis/orders/orders.module';
+import { PaymentGatewayModule } from './core/payment-gateway/payment-gateway.module';
+import { TaskSchedulingModule } from './core/task-scheduling/task-scheduling.module';
+import { WebhookModule } from './core/webhook/webhook.module';
 
 @Module({
   imports: [
@@ -40,6 +44,9 @@ import { EsimModule } from './apis/esim/esim.module';
     LoggerModule,
     ALSModule,
     MailModule,
+    PaymentGatewayModule,
+    TaskSchedulingModule,
+    WebhookModule,
 
     // APIs
     AuthModule,
@@ -47,6 +54,7 @@ import { EsimModule } from './apis/esim/esim.module';
     UserModule,
     DeviceModule,
     EsimModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [

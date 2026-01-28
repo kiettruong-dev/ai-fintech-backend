@@ -5,7 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { readFileSync } from 'fs';
 import * as path from 'path';
-
+import nodemailer from 'nodemailer';
 @Injectable()
 export class SESService {
   private readonly logger = new Logger(SESService.name);
@@ -32,6 +32,22 @@ export class SESService {
         path.join(process.cwd(), '.templates', 'reset-password.html'),
         'utf8',
       ),
+      activation: readFileSync(
+        path.join(process.cwd(), '.templates', 'activation-information.html'),
+        'utf8',
+      ),
+      multipleActivation: readFileSync(
+        path.join(
+          process.cwd(),
+          '.templates',
+          'multiple-activation-information.html',
+        ),
+        'utf8',
+      ),
+      orderSuccess: readFileSync(
+        path.join(process.cwd(), '.templates', 'order-successful.html'),
+        'utf8',
+      ),
     };
   }
 
@@ -40,33 +56,47 @@ export class SESService {
     subject: string,
     template: string,
     replacements: Record<string, string>,
+    attachments?: { filename: string; content: Buffer; contentType: string }[],
     cc?: string[],
   ) {
     try {
+      const transporter = nodemailer.createTransport({
+        streamTransport: true,
+        newline: 'unix',
+        buffer: true,
+      });
+
+      const mail = await transporter.sendMail({
+        from: this.emailSender,
+        to,
+        cc,
+        subject,
+        html: renderTemplate(template, replacements),
+        attachments: attachments?.map((a) => ({
+          filename: a.filename,
+          content: a.content,
+          contentType: a.contentType,
+        })),
+      });
+      const raw = Buffer.isBuffer(mail.message)
+        ? mail.message
+        : Buffer.from(mail.message as any);
       const command = new SendEmailCommand({
+        FromEmailAddress: this.emailSender,
         Destination: {
           ToAddresses: to,
           CcAddresses: cc,
         },
         Content: {
-          Simple: {
-            Subject: {
-              Charset: 'UTF-8',
-              Data: subject,
-            },
-            Body: {
-              Html: {
-                Charset: 'UTF-8',
-                Data: renderTemplate(template, replacements),
-              },
-            },
+          Raw: {
+            Data: raw,
           },
         },
-        FromEmailAddress: this.emailSender,
       });
       await this.sesClient.send(command);
       this.logger.debug(`Email sent to ${to.join(', ')} successfully`);
     } catch (error) {
+      console.log('error: ', error);
       this.logger.error(`Failed to send email: ${to.join(', ')}`, error);
     }
   }
@@ -100,6 +130,45 @@ export class SESService {
       `AI FINTECH reset password`,
       this.templates.resetPassword,
       replacements,
+    );
+  }
+
+  async sendEmailActivation(
+    to: string,
+    content: { customerName: string; qrCodeUrl: string; simName: string },
+    attachments?: { filename: string; content: Buffer; contentType: string }[],
+  ): Promise<void> {
+    const template: string =
+      attachments?.length > 1
+        ? this.templates.multipleActivation
+        : this.templates.activation;
+
+    await this.sendTemplateEmail(
+      [to],
+      'Your eSIM Activation Information',
+      template,
+      content,
+      attachments,
+    );
+  }
+
+  async sendEmailOrderSuccess(
+    to: string,
+    content: {
+      customerName: string;
+      fullName: string;
+      address: string;
+      phoneNumber: string;
+      deliveryDate: string;
+      orderId: string;
+    },
+  ): Promise<void> {
+    await this.sendTemplateEmail(
+      [to],
+      'Successful order payment',
+      this.templates.orderSuccess,
+
+      content,
     );
   }
 }

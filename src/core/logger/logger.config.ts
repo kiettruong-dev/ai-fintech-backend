@@ -29,11 +29,11 @@ export const loggerPinoConfig: Params = {
     serializers: {
       req: (req: any) => {
         return {
-          method: req.method,
-          url: req.url,
-          headers: req.headers,
-          ip: getClientIp(req),
-          body: req.raw.body,
+          // method: req.method,
+          // url: req.url,
+          // headers: req.headers,
+          // ip: getClientIp(req),
+          // body: req.raw.body,
         };
       },
     },
