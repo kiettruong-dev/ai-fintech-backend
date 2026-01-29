@@ -107,7 +107,7 @@ export class OrdersService {
     const prefix: string = this.appEnvironment.toUpperCase().slice(0, 2);
     const now = new Date();
     const formattedDate = `${now.getFullYear()}${padZero(now.getMonth() + 1)}${padZero(now.getDate())}`;
-    return `AIF${prefix}${formattedDate}${padZero(orderId, 6).toString()}`;
+    return `AIF${prefix}`;
   }
   private calculateExpiredTime(minutes: number = 30) {
     return new Date(Date.now() + minutes * 60000);
@@ -241,10 +241,12 @@ export class OrdersService {
             callbackUrl,
           };
 
+          const prefix: string = this.appEnvironment.toUpperCase().slice(0, 2);
+          const orderCode = generateCode(`AIF${prefix}`);
           // Create new order
           const order = await session.order.create({
             data: {
-              code: generateCode('AIF'),
+              code: orderCode,
               totalAmount: totalAmount,
               originalAmount: amount,
               feeAmount: feeAmount,
@@ -262,7 +264,7 @@ export class OrdersService {
             },
           });
 
-          paymentData.requestId = this.generateRequestId(order.id.toString());
+          paymentData.requestId = orderCode;
           const paymentResult: any =
             await this.paymentGatewayService.createPaymentStrategy(
               paymentMethod,
@@ -317,324 +319,251 @@ export class OrdersService {
     }
   }
 
-  async paymentSuccess(
-    dto: PaymentSuccessDto,
-  ): Promise<AppResponse<PaymentSuccessResponse[]>> {
-    try {
-      this.logger.debug(JSON.stringify(dto));
-      const order = await this.databaseService.order.findFirstOrThrow({
-        where: {
-          requestId: dto.merchantOrderId,
-        },
-        include: {
-          customer: true,
-          orderItems: true,
-          paymentConfig: true,
-        },
-      });
+  // async paymentSuccess(
+  //   dto: PaymentSuccessDto,
+  // ): Promise<AppResponse<PaymentSuccessResponse[]>> {
+  //   try {
+  //     this.logger.debug(JSON.stringify(dto));
+  //     const order = await this.databaseService.order.findFirstOrThrow({
+  //       where: {
+  //         requestId: dto.merchantOrderId,
+  //       },
+  //       include: {
+  //         customer: true,
+  //         orderItems: true,
+  //         paymentConfig: true,
+  //       },
+  //     });
+  //     if (
+  //       order.status === (OrderStatus.ORDER_PENDING_PAYMENT as string) &&
+  //       order.paymentConfig.name === (GateWay.PAYPAL as string) &&
+  //       order.paymentConfig.method === (PaymentMethod.PAYPAL_CHECKOUT as string)
+  //     ) {
+  //       this.logger.debug('Capture paypal payment');
+  //       const paymentResult = await this.paypalGateway.capturePayment({
+  //         token: order.paymentId,
+  //       });
+  //       this.logger.debug(JSON.stringify(paymentResult));
+  //       if (paymentResult?.status === PaypalStatus.COMPLETED) {
+  //         const capture = paymentResult.purchase_units[0].payments.captures[0];
+  //         if (capture.status === PaypalStatus.COMPLETED) {
+  //           await this.databaseService.order.update({
+  //             where: { id: order.id },
+  //             data: {
+  //               status: OrderStatus.ORDER_PAYMENT_SUCCESS,
+  //             },
+  //           });
+  //           order.status = OrderStatus.ORDER_PAYMENT_SUCCESS;
+  //         }
+  //       } else if (
+  //         paymentResult?.details[0]?.issue ===
+  //         (PaypalStatus.ORDER_NOT_APPROVED as string)
+  //       ) {
+  //         await this.databaseService.order.update({
+  //           where: { id: order.id },
+  //           data: {
+  //             status: OrderStatus.ORDER_FAILED_PAYMENT,
+  //           },
+  //         });
+  //         throw new BadRequestException(
+  //           'Paypal payment is cancelled. Please try again.',
+  //         );
+  //       }
+  //     }
 
-      // if (
-      //   order.status === (OrderStatus.ORDER_PENDING_PAYMENT as string) &&
-      //   order.paymentConfig.name === (GateWay.GPAY as string)
-      // ) {
-      //   const paymentResult = await this.gpayGateway.getPayment(
-      //     dto.gpayBillId,
-      //     dto.merchantOrderId,
-      //   );
+  //     if (
+  //       order.status !== (OrderStatus.ORDER_PAYMENT_SUCCESS as string) ||
+  //       order.status === (OrderStatus.ORDER_DELIVERED as string) ||
+  //       order.status === (OrderStatus.ORDER_SUCCESS as string)
+  //     ) {
+  //       throw new BadRequestException(
+  //         'Order is paid yet or order is delivered yet',
+  //       );
+  //     }
 
-      //   this.logger.debug(JSON.stringify(paymentResult));
+  //     if (order.status === (OrderStatus.ORDER_BUY_ESIM_SUCCESS as string)) {
+  //       throw new BadRequestException(
+  //         'Order is buy eSIM success. Please contact support.',
+  //       );
+  //     }
 
-      //   if (paymentResult.status === OrderStatus.ORDER_SUCCESS) {
-      //     await this.databaseService.order.update({
-      //       where: { id: order.id },
-      //       data: {
-      //         status: OrderStatus.ORDER_PAYMENT_SUCCESS,
-      //         gpayTransId: paymentResult.gpay_trans_id,
-      //       },
-      //     });
-      //     order.status = OrderStatus.ORDER_PAYMENT_SUCCESS;
-      //   } else {
-      //     await this.databaseService.order.update({
-      //       where: { id: order.id },
-      //       data: {
-      //         status: paymentResult.status,
-      //         gpayTransId: paymentResult.gpay_trans_id,
-      //       },
-      //     });
-      //     throw new BadRequestException(
-      //       `Payment not paid with status ${paymentResult.status}`,
-      //     );
-      //   }
-      // } else if (
-      //   order.status === (OrderStatus.ORDER_PENDING_PAYMENT as string) &&
-      //   order.paymentConfig.name === (GateWay.CRYPTO as string)
-      // ) {
-      //   this.logger.debug('Verify crypto payment');
-      //   if (!dto.txHash) {
-      //     throw new BadRequestException('txHash is required');
-      //   }
-      //   const token = await this.databaseService.token.findFirstOrThrow({
-      //     where: {
-      //       symbol: order.paymentConfig.method,
-      //       chainId: order.chainId,
-      //     },
-      //   });
-      //   const paymentResult = await this.cryptoGateway.getPaymentFromContract({
-      //     paymentContract: token.paymentContract,
-      //     symbol: token.symbol,
-      //     orderId: order.requestId,
-      //   });
+  //     const customerName: string = order.customer.fullName;
+  //     const customerEmail: string = order.email;
+  //     const customerAddress: string = order.customer.address;
+  //     const customerPhone: string = order.customer.phone;
+  //     const orderItems = order.orderItems;
+  //     const orderId: number = order.id;
+  //     const orderRequestId: string = `#${order.requestId}`;
+  //     const responseData: PaymentSuccessResponse[] = [];
+  //     let orderReference: string = '';
+  //     let esimName: string = '';
+  //     const attachments: Attachment[] = [];
+  //     const qrCodes: QrCode[] = [];
 
-      //   if (
-      //     parseFloat(paymentResult?.amountEth) !== order.totalAmount &&
-      //     paymentResult.Token !== token.tokenAddress
-      //   ) {
-      //     throw new BadRequestException(
-      //       'Payment amount is not correct or token is not correct',
-      //     );
-      //   }
-      //   if (paymentResult.refunded) {
-      //     throw new BadRequestException('Payment is refunded');
-      //   }
-      //   await this.databaseService.order.update({
-      //     where: { id: order.id },
-      //     data: {
-      //       status: OrderStatus.ORDER_PAYMENT_SUCCESS,
-      //       txHash: dto.txHash,
-      //     },
-      //   });
-      //   order.status = OrderStatus.ORDER_PAYMENT_SUCCESS;
-      // }
-      if (
-        order.status === (OrderStatus.ORDER_PENDING_PAYMENT as string) &&
-        order.paymentConfig.name === (GateWay.PAYPAL as string) &&
-        order.paymentConfig.method === (PaymentMethod.PAYPAL_CHECKOUT as string)
-      ) {
-        this.logger.debug('Capture paypal payment');
-        const paymentResult = await this.paypalGateway.capturePayment({
-          token: order.paymentId,
-        });
-        this.logger.debug(JSON.stringify(paymentResult));
-        if (paymentResult?.status === PaypalStatus.COMPLETED) {
-          const capture = paymentResult.purchase_units[0].payments.captures[0];
-          if (capture.status === PaypalStatus.COMPLETED) {
-            await this.databaseService.order.update({
-              where: { id: order.id },
-              data: {
-                status: OrderStatus.ORDER_PAYMENT_SUCCESS,
-              },
-            });
-            order.status = OrderStatus.ORDER_PAYMENT_SUCCESS;
-          }
-        } else if (
-          paymentResult?.details[0]?.issue ===
-          (PaypalStatus.ORDER_NOT_APPROVED as string)
-        ) {
-          await this.databaseService.order.update({
-            where: { id: order.id },
-            data: {
-              status: OrderStatus.ORDER_FAILED_PAYMENT,
-            },
-          });
-          throw new BadRequestException(
-            'Paypal payment is cancelled. Please try again.',
-          );
-        }
-      }
+  //     // Buy eSIM
+  //     let esim:
+  //       | OrderBodyResponseWithTransaction
+  //       | OrderBodyResponseWithValidate;
+  //     try {
+  //       esim = await this.esimService.buy(
+  //         orderItems.map((item) => ({
+  //           bundle: item.bundle,
+  //           quantity: item.quantity,
+  //         })),
+  //       );
+  //       // TODO Update status to success
+  //       await this.databaseService.order.update({
+  //         where: { id: order.id },
+  //         data: {
+  //           status: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
+  //         },
+  //       });
+  //     } catch (error) {
+  //       this.logger.error(`Failed to buy eSIM:`, error);
+  //       await this.databaseService.order.update({
+  //         where: { id: order.id },
+  //         data: {
+  //           status: OrderStatus.ORDER_BUY_ESIM_FAILED,
+  //         },
+  //       });
+  //       throw new BadRequestException('Failed to buy eSIM');
+  //     }
 
-      if (
-        order.status !== (OrderStatus.ORDER_PAYMENT_SUCCESS as string) ||
-        order.status === (OrderStatus.ORDER_DELIVERED as string) ||
-        order.status === (OrderStatus.ORDER_SUCCESS as string)
-      ) {
-        throw new BadRequestException(
-          'Order is paid yet or order is delivered yet',
-        );
-      }
+  //     if ('orderReference' in esim && this.appEnvironment === 'production') {
+  //       orderReference = esim.orderReference;
+  //       const assignments: AssignmentResponse[] =
+  //         await this.esimService.getAssignments(orderReference);
 
-      if (order.status === (OrderStatus.ORDER_BUY_ESIM_SUCCESS as string)) {
-        throw new BadRequestException(
-          'Order is buy eSIM success. Please contact support.',
-        );
-      }
+  //       for (const assignment of assignments) {
+  //         qrCodes.push({
+  //           content: new URL(assignment.appleInstallUrl).searchParams.get(
+  //             'carddata',
+  //           ),
+  //           caption: orderItems.find(
+  //             (item) => item.bundle === assignment.bundle,
+  //           )?.description,
+  //           subtext: orderRequestId,
+  //           qrCodeName: assignment.bundle,
+  //           description: orderItems.find(
+  //             (item) => item.bundle === assignment.bundle,
+  //           )?.description,
+  //         });
+  //       }
+  //     } else {
+  //       this.logger.debug(`Preparing eSIM testing`);
+  //       orderReference = `[TEST] ${randomUUID()}`;
+  //       for (let i = 0; i < orderItems.length; i++) {
+  //         for (let j = 0; j < orderItems[i].quantity; j++) {
+  //           qrCodes.push({
+  //             content: `[TEST] ${randomUUID()}`,
+  //             caption: `[TEST] ${orderItems[i].description}`,
+  //             subtext: orderRequestId,
+  //             description: orderItems[i].description,
+  //             qrCodeName: orderItems[i].bundle,
+  //           });
+  //         }
+  //       }
+  //     }
 
-      const customerName: string = order.customer.fullName;
-      const customerEmail: string = order.email;
-      const customerAddress: string = order.customer.address;
-      const customerPhone: string = order.customer.phone;
-      const orderItems = order.orderItems;
-      const orderId: number = order.id;
-      const orderRequestId: string = `#${order.requestId}`;
-      const responseData: PaymentSuccessResponse[] = [];
-      let orderReference: string = '';
-      let esimName: string = '';
-      const attachments: Attachment[] = [];
-      const qrCodes: QrCode[] = [];
+  //     const orderItemsUpdated = await this.databaseService.orderItem.updateMany(
+  //       {
+  //         where: { orderId: orderId, orderReference: null },
+  //         data: {
+  //           orderReference,
+  //         },
+  //       },
+  //     );
 
-      // Buy eSIM
-      let esim:
-        | OrderBodyResponseWithTransaction
-        | OrderBodyResponseWithValidate;
-      try {
-        esim = await this.esimService.buy(
-          orderItems.map((item) => ({
-            bundle: item.bundle,
-            quantity: item.quantity,
-          })),
-        );
-        // TODO Update status to success
-        await this.databaseService.order.update({
-          where: { id: order.id },
-          data: {
-            status: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
-          },
-        });
-      } catch (error) {
-        this.logger.error(`Failed to buy eSIM:`, error);
-        await this.databaseService.order.update({
-          where: { id: order.id },
-          data: {
-            status: OrderStatus.ORDER_BUY_ESIM_FAILED,
-          },
-        });
-        throw new BadRequestException('Failed to buy eSIM');
-      }
+  //     if (orderItemsUpdated.count !== orderItems.length) {
+  //       throw new BadRequestException('Order items is not updated');
+  //     }
 
-      if ('orderReference' in esim && this.appEnvironment === 'production') {
-        orderReference = esim.orderReference;
-        const assignments: AssignmentResponse[] =
-          await this.esimService.getAssignments(orderReference);
+  //     for (let i = 0; i < qrCodes.length; i++) {
+  //       const { description, qrCodeName, ...rest } = qrCodes[i];
+  //       const qrCodeBuffer =
+  //         qrCodes.length > 1
+  //           ? await generateQRListImage([rest])
+  //           : await generateQRCode(rest.content);
 
-        for (const assignment of assignments) {
-          qrCodes.push({
-            content: new URL(assignment.appleInstallUrl).searchParams.get(
-              'carddata',
-            ),
-            caption: orderItems.find(
-              (item) => item.bundle === assignment.bundle,
-            )?.description,
-            subtext: orderRequestId,
-            qrCodeName: assignment.bundle,
-            description: orderItems.find(
-              (item) => item.bundle === assignment.bundle,
-            )?.description,
-          });
-        }
-      } else {
-        this.logger.debug(`Preparing eSIM testing`);
-        orderReference = `[TEST] ${randomUUID()}`;
-        for (let i = 0; i < orderItems.length; i++) {
-          for (let j = 0; j < orderItems[i].quantity; j++) {
-            qrCodes.push({
-              content: `[TEST] ${randomUUID()}`,
-              caption: `[TEST] ${orderItems[i].description}`,
-              subtext: orderRequestId,
-              description: orderItems[i].description,
-              qrCodeName: orderItems[i].bundle,
-            });
-          }
-        }
-      }
+  //       // Prepare attachments to send email
+  //       attachments.push({
+  //         filename: `${qrCodeName}.png`,
+  //         content: qrCodeBuffer,
+  //         contentType: 'image/png',
+  //         cid: qrCodeName,
+  //       });
 
-      const orderItemsUpdated = await this.databaseService.orderItem.updateMany(
-        {
-          where: { orderId: orderId, orderReference: null },
-          data: {
-            orderReference,
-          },
-        },
-      );
+  //       // Prepare response data to send to customer
+  //       const [name, desc, iso] = description.split(' - ');
+  //       esimName = name;
+  //       responseData.push({
+  //         name: name,
+  //         qrcode: rest.content,
+  //         desc: desc,
+  //         countryCode: iso,
+  //         orderRequestId: orderRequestId,
+  //       });
+  //     }
 
-      if (orderItemsUpdated.count !== orderItems.length) {
-        throw new BadRequestException('Order items is not updated');
-      }
+  //     const emailContent = {
+  //       customerName: customerName,
+  //       qrCodeUrl: attachments.length > 1 ? '' : `cid:${attachments[0]?.cid}`,
+  //       simName: esimName,
+  //     };
+  //     const now = new Date();
+  //     const deliveryDate: string = `${padZero(now.getDate())}-${padZero(now.getMonth() + 1)}-${now.getFullYear()}`;
 
-      for (let i = 0; i < qrCodes.length; i++) {
-        const { description, qrCodeName, ...rest } = qrCodes[i];
-        const qrCodeBuffer =
-          qrCodes.length > 1
-            ? await generateQRListImage([rest])
-            : await generateQRCode(rest.content);
+  //     this.logger.debug(
+  //       `Sent email order ${orderRequestId} to ${customerEmail}`,
+  //     );
+  //     try {
+  //       await Promise.all([
+  //         this.mailerService.sendEmailActivation(
+  //           customerEmail,
+  //           emailContent,
+  //           attachments,
+  //         ),
+  //         this.mailerService.sendEmailOrderSuccess(customerEmail, {
+  //           customerName: customerName,
+  //           fullName: customerName,
+  //           address: customerAddress,
+  //           phoneNumber: customerPhone,
+  //           deliveryDate: deliveryDate,
+  //           orderId: order.requestId,
+  //         }),
+  //       ]);
+  //       await this.databaseService.order.update({
+  //         where: { id: order.id },
+  //         data: {
+  //           status: OrderStatus.ORDER_DELIVERED,
+  //         },
+  //       });
+  //     } catch (error) {
+  //       await this.databaseService.order.update({
+  //         where: { id: order.id },
+  //         data: {
+  //           status: OrderStatus.ORDER_DELIVERED_FAILED,
+  //         },
+  //       });
+  //       this.logger.error(
+  //         `Failed to send email order ${orderRequestId} to ${customerEmail}`,
+  //         error,
+  //       );
+  //     }
 
-        // Prepare attachments to send email
-        attachments.push({
-          filename: `${qrCodeName}.png`,
-          content: qrCodeBuffer,
-          contentType: 'image/png',
-          cid: qrCodeName,
-        });
-
-        // Prepare response data to send to customer
-        const [name, desc, iso] = description.split(' - ');
-        esimName = name;
-        responseData.push({
-          name: name,
-          qrcode: rest.content,
-          desc: desc,
-          countryCode: iso,
-          orderRequestId: orderRequestId,
-        });
-      }
-
-      const emailContent = {
-        customerName: customerName,
-        qrCodeUrl: attachments.length > 1 ? '' : `cid:${attachments[0]?.cid}`,
-        simName: esimName,
-      };
-      const now = new Date();
-      const deliveryDate: string = `${padZero(now.getDate())}-${padZero(now.getMonth() + 1)}-${now.getFullYear()}`;
-
-      this.logger.debug(
-        `Sent email order ${orderRequestId} to ${customerEmail}`,
-      );
-      try {
-        await Promise.all([
-          this.mailerService.sendEmailActivation(
-            customerEmail,
-            emailContent,
-            attachments,
-          ),
-          this.mailerService.sendEmailOrderSuccess(customerEmail, {
-            customerName: customerName,
-            fullName: customerName,
-            address: customerAddress,
-            phoneNumber: customerPhone,
-            deliveryDate: deliveryDate,
-            orderId: order.requestId,
-          }),
-        ]);
-        await this.databaseService.order.update({
-          where: { id: order.id },
-          data: {
-            status: OrderStatus.ORDER_DELIVERED,
-          },
-        });
-      } catch (error) {
-        await this.databaseService.order.update({
-          where: { id: order.id },
-          data: {
-            status: OrderStatus.ORDER_DELIVERED_FAILED,
-          },
-        });
-        this.logger.error(
-          `Failed to send email order ${orderRequestId} to ${customerEmail}`,
-          error,
-        );
-      }
-
-      return new AppResponse({
-        data: responseData,
-        message: 'Payment success',
-        statusCode: 200,
-      });
-    } catch (error: any) {
-      this.logger.error(JSON.stringify(error));
-      if (error.code === 'P2025') {
-        throw new BadRequestException('Order is not found');
-      }
-      throw error;
-    }
-  }
+  //     return new AppResponse({
+  //       data: responseData,
+  //       message: 'Payment success',
+  //       statusCode: 200,
+  //     });
+  //   } catch (error: any) {
+  //     this.logger.error(JSON.stringify(error));
+  //     if (error.code === 'P2025') {
+  //       throw new BadRequestException('Order is not found');
+  //     }
+  //     throw error;
+  //   }
+  // }
 
   // async getHistoryOrders({
   //   from,
@@ -883,6 +812,272 @@ export class OrdersService {
   //     throw error;
   //   }
   // }
+
+  private async sendMailDeliver(order: any, esim: any) {
+    const orderItems = order.orderItems;
+    const customerName: string = order.customer.fullName;
+    const customerEmail: string = order.email;
+    const customerAddress: string = order.customer.address;
+    const customerPhone: string = order.customer.phone;
+    const orderId: number = order.id;
+    const orderRequestId: string = `#${order.requestId}`;
+    const responseData: PaymentSuccessResponse[] = [];
+    let orderReference: string = '';
+    let esimName: string = '';
+    const attachments: Attachment[] = [];
+    const qrCodes: QrCode[] = [];
+    if ('orderReference' in esim && this.appEnvironment === 'production') {
+      orderReference = esim.orderReference;
+      const assignments: AssignmentResponse[] =
+        await this.esimService.getAssignments(orderReference);
+
+      for (const assignment of assignments) {
+        qrCodes.push({
+          content: new URL(assignment.appleInstallUrl).searchParams.get(
+            'carddata',
+          ),
+          caption: orderItems.find(
+            (item: any) => item.bundle === assignment.bundle,
+          )?.description,
+          subtext: orderRequestId,
+          qrCodeName: assignment.bundle,
+          description: orderItems.find(
+            (item: any) => item.bundle === assignment.bundle,
+          )?.description,
+        });
+      }
+    } else {
+      this.logger.debug(`Preparing eSIM testing`);
+      orderReference = `[TEST] ${randomUUID()}`;
+      for (let i = 0; i < orderItems.length; i++) {
+        for (let j = 0; j < orderItems[i].quantity; j++) {
+          qrCodes.push({
+            content: `[TEST] ${randomUUID()}`,
+            caption: `[TEST] ${orderItems[i].description}`,
+            subtext: orderRequestId,
+            description: orderItems[i].description,
+            qrCodeName: orderItems[i].bundle,
+          });
+        }
+      }
+    }
+
+    const orderItemsUpdated = await this.databaseService.orderItem.updateMany({
+      where: { orderId: orderId, orderReference: null },
+      data: {
+        orderReference,
+      },
+    });
+
+    if (orderItemsUpdated.count !== orderItems.length) {
+      throw new BadRequestException('Order items is not updated');
+    }
+
+    for (let i = 0; i < qrCodes.length; i++) {
+      const { description, qrCodeName, ...rest } = qrCodes[i];
+      const qrCodeBuffer =
+        qrCodes.length > 1
+          ? await generateQRListImage([rest])
+          : await generateQRCode(rest.content);
+
+      // Prepare attachments to send email
+      attachments.push({
+        filename: `${qrCodeName}.png`,
+        content: qrCodeBuffer,
+        contentType: 'image/png',
+        cid: qrCodeName,
+      });
+
+      // Prepare response data to send to customer
+      const [name, desc, iso] = description.split(' - ');
+      esimName = name;
+      responseData.push({
+        name: name,
+        qrcode: rest.content,
+        desc: desc,
+        countryCode: iso,
+        orderRequestId: orderRequestId,
+      });
+    }
+    // Send email to customer
+    const emailContent = {
+      customerName: customerName,
+      qrCodeUrl: attachments.length > 1 ? '' : `cid:${attachments[0]?.cid}`,
+      simName: esimName,
+    };
+    const now = new Date();
+    const deliveryDate: string = `${padZero(now.getDate())}-${padZero(now.getMonth() + 1)}-${now.getFullYear()}`;
+
+    this.logger.debug(`Sent email order ${orderRequestId} to ${customerEmail}`);
+    try {
+      await Promise.all([
+        this.mailerService.sendEmailActivation(
+          customerEmail,
+          emailContent,
+          attachments,
+        ),
+        this.mailerService.sendEmailOrderSuccess(customerEmail, {
+          customerName: customerName,
+          fullName: customerName,
+          address: customerAddress,
+          phoneNumber: customerPhone,
+          deliveryDate: deliveryDate,
+          orderId: order.requestId,
+        }),
+      ]);
+      await this.databaseService.order.update({
+        where: { id: order.id },
+        data: {
+          status: OrderStatus.ORDER_DELIVERED,
+        },
+      });
+      return responseData;
+    } catch (error) {
+      await this.databaseService.order.update({
+        where: { id: order.id },
+        data: {
+          status: OrderStatus.ORDER_DELIVERED_FAILED,
+        },
+      });
+
+      this.logger.error(
+        `Failed to send email order ${orderRequestId} to ${customerEmail}`,
+        error,
+      );
+      throw new BadRequestException('Failed to send email with eSIM QR codes');
+    }
+  }
+
+  async confirmAndDeliverOrder(orderCode: string) {
+    const claimed = await this.databaseService.order.updateMany({
+      where: {
+        code: orderCode,
+        status: OrderStatus.ORDER_PAYMENT_SUCCESS,
+      },
+      data: {
+        status: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
+      },
+    });
+
+    if (claimed.count === 0) {
+      this.logger.warn(`[FULFILLMENT] Order already processed: ${orderCode}`);
+      return null;
+    }
+
+    const order = await this.databaseService.order.findUnique({
+      where: { code: orderCode },
+      include: {
+        orderItems: true,
+        customer: true,
+      },
+    });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    let esim;
+    try {
+      esim = await this.esimService.buy(
+        order.orderItems.map((item) => ({
+          bundle: item.bundle,
+          quantity: item.quantity,
+        })),
+      );
+    } catch (error) {
+      this.logger.error(`[FULFILLMENT] Buy eSIM failed`, error);
+
+      await this.databaseService.order.update({
+        where: { id: order.id },
+        data: {
+          status: OrderStatus.ORDER_BUY_ESIM_FAILED,
+        },
+      });
+
+      throw new BadRequestException('Failed to buy eSIM');
+    }
+
+    const result = await this.sendMailDeliver(order, esim);
+
+    this.logger.log(`[FULFILLMENT] Order ${orderCode} delivered`);
+    return result;
+  }
+
+  async paymentSuccess({ merchantOrderId }: PaymentSuccessDto) {
+    const order = await this.databaseService.order.findFirstOrThrow({
+      where: { requestId: merchantOrderId },
+      include: {
+        customer: true,
+        orderItems: true,
+        paymentConfig: true,
+      },
+    });
+
+    if (order.status !== OrderStatus.ORDER_PENDING_PAYMENT) {
+      switch (order.status) {
+        case OrderStatus.ORDER_PAYMENT_SUCCESS:
+        case OrderStatus.ORDER_BUY_ESIM_SUCCESS:
+        case OrderStatus.ORDER_DELIVERED:
+          throw new BadRequestException('Order already paid or delivered');
+
+        case OrderStatus.ORDER_VERIFYING_PAYMENT:
+          return { message: 'Payment is verifying, please wait' };
+
+        case OrderStatus.ORDER_EXPIRED_PAYMENT:
+          throw new BadRequestException('Order payment expired');
+
+        default:
+          throw new BadRequestException('Invalid order status');
+      }
+    }
+
+    await this.databaseService.order.update({
+      where: { id: order.id },
+      data: {
+        status: OrderStatus.ORDER_VERIFYING_PAYMENT,
+      },
+    });
+
+    try {
+      const paymentResult = await this.paypalGateway.capturePayment({
+        token: order.paymentId,
+      });
+
+      const capture =
+        paymentResult?.purchase_units?.[0]?.payments?.captures?.[0];
+
+      if (
+        paymentResult.status === PaypalStatus.COMPLETED &&
+        capture?.status === PaypalStatus.COMPLETED
+      ) {
+        await this.databaseService.order.update({
+          where: { id: order.id },
+          data: {
+            status: OrderStatus.ORDER_PAYMENT_SUCCESS,
+          },
+        });
+
+        const result = await this.confirmAndDeliverOrder(order.code);
+        return {
+          success: true,
+          data: result,
+        };
+      }
+
+      return {
+        message: 'Payment is processing, please wait',
+      };
+    } catch (error) {
+      this.logger.warn(
+        `[PAYMENT_SUCCESS] Capture failed, waiting for webhook`,
+        error,
+      );
+
+      return {
+        message: 'Payment is verifying, please check email shortly',
+      };
+    }
+  }
 
   async cancelOrder() {
     try {

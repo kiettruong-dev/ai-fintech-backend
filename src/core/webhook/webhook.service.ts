@@ -167,14 +167,17 @@ export class WebhookService {
       requestId: orderId,
       status: OrderStatus.ORDER_PENDING_PAYMENT,
     };
+    console.log('where: ', where);
     const order = await this.databaseService.order.findFirst({
       where,
     });
+    console.log('order: ', order);
     if (!order) {
       this.logger.debug(JSON.stringify(order));
       return { message: 'OK' };
     }
     const updatedData: any = {};
+    console.log('body.event_type: ', body.event_type);
     if (body.event_type === 'PAYMENT.CAPTURE.COMPLETED') {
       updatedData.status = OrderStatus.ORDER_PAYMENT_SUCCESS;
     }

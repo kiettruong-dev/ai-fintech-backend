@@ -20,7 +20,6 @@ import {
   RefreshTokenDto,
   RefreshTokenResponseDto,
 } from './dto/refresh-token.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
 // import { LoginGoogleDto, LoginGoogleResponseDto } from './dto/login-google.dto';
 import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
 import { ApiResponseWithData } from '@/common/decorators/app-response.decorator';
@@ -30,7 +29,6 @@ import { Throttle } from '@nestjs/throttler';
 import { RequestForgotPasswordDto } from './dto/request-forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginGoogleDto } from './dto/login-google.dto';
-import { roles } from 'prisma/production-data-init/role';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -219,7 +217,7 @@ export class AuthController {
       await this.authService.loginGoogle(body);
     const cookieExpiresIn = this.configService.get('jwt.expiresInRefresh');
     const { maskedRefreshToken } =
-      await this.authService.maskRefreshToken(refreshToken);
+      this.authService.maskRefreshToken(refreshToken);
     res.cookie(REFRESH_KEY, maskedRefreshToken, {
       ...this.configCookieOptions,
       maxAge: cookieExpiresIn,

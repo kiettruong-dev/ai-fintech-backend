@@ -8,7 +8,10 @@ import * as qs from 'node:querystring';
 import { randomUUID } from 'node:crypto';
 import { PaymentGatewayInterface } from '../payment-gateway.interface';
 import { GpayStatus, PaymentMethod } from '@/common/enums/payment-config.enum';
-import { CreatePayPalRefundRequest } from '@/common/types/payment.type';
+import {
+  CreatePayPalRefundRequest,
+  ResponseCapturePayPalPayment,
+} from '@/common/types/payment.type';
 
 @Injectable()
 export class PaypalGateway implements PaymentGatewayInterface {
@@ -194,7 +197,9 @@ export class PaypalGateway implements PaymentGatewayInterface {
     }
   }
 
-  async capturePayment(data: { token: string }): Promise<any> {
+  async capturePayment(data: {
+    token: string;
+  }): Promise<ResponseCapturePayPalPayment> {
     const accessToken = await this.getAccessToken();
     this.baseUrl.pathname = this.endpoint.v2.capturePayment.replace(
       '{id}',

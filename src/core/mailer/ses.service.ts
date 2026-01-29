@@ -5,7 +5,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { readFileSync } from 'fs';
 import * as path from 'path';
-import nodemailer from 'nodemailer';
+import * as nodemailer from 'nodemailer';
+
 @Injectable()
 export class SESService {
   private readonly logger = new Logger(SESService.name);

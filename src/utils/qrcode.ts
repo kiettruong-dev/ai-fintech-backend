@@ -116,7 +116,7 @@
 //   return await finalImage.composite(composites).png().toBuffer();
 // }
 
-import sharp from 'sharp';
+import * as sharp from 'sharp';
 import * as QRCode from 'qrcode';
 
 type QRItem = {

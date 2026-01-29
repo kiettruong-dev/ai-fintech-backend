@@ -152,9 +152,7 @@ export class OrdersController {
   })
   @Throttle({ default: { limit: 5, ttl: 20000 } })
   @Post('payment-success')
-  paymentSuccess(
-    @Body() paymentSuccessDto: PaymentSuccessDto,
-  ): Promise<AppResponse<PaymentSuccessResponse[]>> {
+  paymentSuccess(@Body() paymentSuccessDto: PaymentSuccessDto) {
     return this.ordersService.paymentSuccess(paymentSuccessDto);
   }
 

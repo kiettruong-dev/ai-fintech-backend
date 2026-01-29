@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { catchError, Observable, tap } from 'rxjs';
 import { PinoLogger } from 'nestjs-pino';
-import { randomUUID } from 'crypto';
 import { throwError } from 'rxjs';
 import { Request, Response } from 'express';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
