@@ -256,6 +256,18 @@ export const APP_ERRORS = {
       code: 1603,
       description: 'User has exceeded the allowed purchase quantity per day',
     },
+    ORDER_ALREADY_PAID: {
+      code: 1604,
+      description: 'Order is already paid',
+    },
+    ORDER_PAYMENT_EXPIRED: {
+      code: 1605,
+      description: 'Order payment has expired',
+    },
+    ORDER_BUY_ESIM_FAIL: {
+      code: 1606,
+      description: 'Failed to purchase eSIM for the order',
+    },
   },
 };
 

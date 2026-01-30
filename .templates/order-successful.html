@@ -1,70 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Successful Order Payment</title>
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <title>Successful Order Payment</title>
-</head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f8;
+      font-family: Roboto, Arial, sans-serif;
+      font-size: 14px;
+    "
+  >
+    <table
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      bgcolor="#f4f6f8"
+    >
+      <tr>
+        <td align="center" style="padding: 40px 0">
+          <table
+            width="450"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            bgcolor="#ffffff"
+            style="border-radius: 10px; overflow: hidden"
+          >
+            <!-- Header -->
+            <tr>
+              <td
+                bgcolor="#ff7a00"
+                style="
+                  border-top-left-radius: 10px;
+                  border-top-right-radius: 10px;
+                  text-align: center;
+                "
+              >
+                <img
+                  src="{{image_header}}"
+                  alt="GoeSIM"
+                  style="
+                    max-width: 100%;
+                    height: auto;
+                    display: block;
+                    margin: 0 auto;
+                  "
+                />
+              </td>
+            </tr>
 
-<body
-  style="margin: 0; padding: 0; background-color: #f4f6f8; font-family: Roboto, Arial, sans-serif; font-size: 14px;">
+            <!-- Content -->
+            <tr>
+              <td style="padding: 24px; color: #333333; line-height: 1.5">
+                <p style="margin: 0">
+                  Thank you <strong>{{customerName}}</strong> for trusting and choosing AIFINTECH.
+                  Your order is being received and is being processed. Here are
+                  the details of your order:
+                </p>
 
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f6f8">
-    <tr>
-      <td align="center" style="padding: 40px 0;">
-        <table width="450" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"
-          style="border-radius:10px; overflow: hidden;">
-          <!-- Header -->
-          <tr>
-            <td bgcolor="#ff7a00" style="border-top-left-radius:10px; border-top-right-radius:10px; text-align:center;">
-              <img src="{{image_header}}" alt="GoeSIM"
-                style="max-width: 100%; height: auto; display: block; margin: 0 auto;">
-            </td>
-          </tr>
+                <!-- Customer Information -->
+                <p
+                  style="
+                    font-weight: 600;
+                    margin-top: 20px;
+                    margin-top: 19px;
+                    margin-bottom: 5px;
+                  "
+                >
+                  Customer information
+                </p>
+                <p style="margin: 0">
+                  Full name: <strong>{{fullName}}</strong><br />
+                  Address: <strong>{{address}}</strong><br />
+                  Phone number: <strong>{{phoneNumber}}</strong
+                  ><br />
+                  Order ID: <strong>{{orderId}}</strong>
+                </p>
 
-          <!-- Content -->
-          <tr>
-            <td style="padding: 24px; color: #333333; line-height: 1.5;">
-              <p style="margin: 0;">{{thank_you_intro}}</p>
+                <!-- Delivery Info -->
+                <p
+                  style="font-weight: 600; margin-top: 19px; margin-bottom: 5px"
+                >
+                 Delivery information
+                </p>
+                <p style="margin: 0">Expected delivery date: <strong>{{deliveryDate}}</strong></p>
 
-              <!-- Customer Information -->
-              <p style="font-weight: 600; margin-top: 20px; margin-top: 19px; margin-bottom: 5px;">{{customer_info}}
-              </p>
-              <p style="margin: 0;">
-                {{customer_info_name}}: <strong>{{fullName}}</strong><br>
-                {{customer_info_address}}: <strong>{{address}}</strong><br>
-                {{customer_info_phone}}: <strong>{{phoneNumber}}</strong><br>
-                {{customer_info_order_id}}: <strong>{{orderId}}</strong>
-              </p>
+                <!-- Note -->
+                <p
+                  style="font-weight: 600; margin-top: 19px; margin-bottom: 5px"
+                >
+                  Note
+                </p>
+                <ul style="padding-left: 20px; margin: 0">
+                  <li>When receiving the SIM (via email), please check that the information on the SIM matches the order.</li>
+                  <li>
+                    If you need to issue an invoice, please email: <a href="mailto:contact@goesim.com.vn"
+                      >contact@goesim.com.vn</a
+                    >
+                  </li>
+                  <li>VAT invoices can only be issued on the same day.</li>
+                </ul>
 
-              <!-- Delivery Info -->
-              <p style="font-weight: 600; margin-top: 19px; margin-bottom: 5px;">{{delivery_info}}</p>
-              <p style="margin: 0;">{{expected_date}}</p>
+                <!-- Divider -->
+                <hr
+                  style="
+                    margin: 19px 0;
+                    border: none;
+                    border-top: 1px solid #e0e0e0;
+                  "
+                />
 
-              <!-- Note -->
-              <p style="font-weight: 600; margin-top: 19px; margin-bottom: 5px;">{{note}}</p>
-              <ul style="padding-left: 20px; margin: 0;">
-                <li>{{note_1}}
-                </li>
-                <li>{{note_2}}<a href="mailto:contact@goesim.com.vn">contact@goesim.com.vn</a></li>
-                <li>{{note_3}}</li>
-              </ul>
-
-              <!-- Divider -->
-              <hr style="margin: 19px 0; border: none; border-top: 1px solid #e0e0e0;">
-
-              <!-- Footer -->
-              <div style="text-align: center;">
-                <p style="text-align:center; font-weight:600; margin:5px 0;">{{thanks}}</p>
-                <p style="text-align:center; margin:0;">{{footer_note}}</p>
-              </div>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-
-</body>
-
+                <!-- Footer -->
+                <div style="text-align: center">
+                  <p
+                    style="text-align: center; font-weight: 600; margin: 5px 0"
+                  >
+                    Thank you for choosing AIFINTECH
+                  </p>
+                  <p style="text-align: center; margin: 0">For any questions, please contact our customer service hotline:<br> 1900 255 575 - Free<br> <a href=\"https://www.goesim.com.vn\">www.aifintech.jp</a></p>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
 </html>

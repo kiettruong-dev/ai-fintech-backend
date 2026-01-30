@@ -1,6 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { LangEmailOrder } from '@/common/enums/order.enum';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class PaymentSuccessDto {
   @ApiProperty({
@@ -9,5 +8,5 @@ export class PaymentSuccessDto {
   })
   @IsNotEmpty()
   @IsString()
-  merchantOrderId: string;
+  orderId: string;
 }

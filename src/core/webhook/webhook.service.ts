@@ -6,6 +6,7 @@ import { createVerify } from 'crypto';
 // import { GpayGateway } from '@/core/payment-gateway/impl/gpay.gateway';
 import { OrderStatus } from '@/common/enums/order.enum';
 import { PrismaService } from '@/prisma/prisma.service';
+import { OrdersService } from '@/apis/orders/orders.service';
 // import { GpayStatus } from '@/common/enums/payment-config.enum';
 
 @Injectable()
@@ -16,6 +17,7 @@ export class WebhookService {
     // private readonly gpayGateway: GpayGateway,
     private readonly databaseService: PrismaService,
     private readonly configService: ConfigService,
+    private readonly orderService: OrdersService,
   ) {
     this.paypalWebhookId =
       this.configService.getOrThrow<string>('PAYPAL_WEBHOOK_ID');
@@ -117,7 +119,6 @@ export class WebhookService {
       cacheKey = url.replace(/\W+/g, '-');
     }
     const filePath = `${CACHE_DIR}/${cacheKey}`;
-    console.log('filePath: ', filePath);
 
     try {
       // Check if cached file exists
@@ -141,7 +142,6 @@ export class WebhookService {
     const crc = parseInt('0x' + crc32(JSON.stringify(event)).toString('hex'));
     const message = `${transmissionId}|${timeStamp}|${this.paypalWebhookId}|${crc}`;
     this.logger.debug(`Original signed message ${message}`);
-    console.log('headers[paypal-cert-url]: ', headers['paypal-cert-url']);
     const certPem = await this.downloadAndCachePaypalCert(
       headers['paypal-cert-url'],
     );
@@ -160,38 +160,46 @@ export class WebhookService {
       throw new BadRequestException('Signature verification failed');
     }
     this.logger.debug(JSON.stringify(body));
-    console.log('body: ', body);
     const capture = body.resource;
     const orderId = capture.invoice_id;
     const where: any = {
       requestId: orderId,
-      status: OrderStatus.ORDER_PENDING_PAYMENT,
+      status: {
+        in: [
+          OrderStatus.ORDER_PENDING_PAYMENT,
+          OrderStatus.ORDER_VERIFYING_PAYMENT,
+        ],
+      },
     };
-    console.log('where: ', where);
     const order = await this.databaseService.order.findFirst({
       where,
     });
-    console.log('order: ', order);
     if (!order) {
-      this.logger.debug(JSON.stringify(order));
+      this.logger.debug(`Order not found or already processed: ${orderId}`);
       return { message: 'OK' };
     }
-    const updatedData: any = {};
     console.log('body.event_type: ', body.event_type);
     if (body.event_type === 'PAYMENT.CAPTURE.COMPLETED') {
-      updatedData.status = OrderStatus.ORDER_PAYMENT_SUCCESS;
-    }
-    if (body.event_type === 'PAYMENT.CAPTURE.DECLINED') {
-      updatedData.status = OrderStatus.ORDER_FAILED_PAYMENT;
-    }
-    if (body.event_type === 'PAYMENT.CAPTURE.DENIED') {
-      updatedData.status = OrderStatus.ORDER_FAILED_PAYMENT;
-    }
-    if (Object.keys(updatedData).length > 0) {
       await this.databaseService.order.update({
         where: { ...where, id: order.id },
-        data: updatedData,
+        data: {
+          status: OrderStatus.ORDER_PAYMENT_SUCCESS,
+        },
       });
+      await this.orderService.confirmAndDeliverOrder(order.code);
+      return { message: 'OK' };
+    }
+    if (
+      body.event_type === 'PAYMENT.CAPTURE.DENIED' ||
+      body.event_type === 'PAYMENT.CAPTURE.DECLINED'
+    ) {
+      await this.databaseService.order.update({
+        where: { ...where, id: order.id },
+        data: {
+          status: OrderStatus.ORDER_FAILED_PAYMENT,
+        },
+      });
+      return { message: 'OK' };
     }
     return { message: 'OK' };
   }

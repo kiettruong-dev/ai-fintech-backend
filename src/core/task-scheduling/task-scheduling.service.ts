@@ -7,10 +7,11 @@ export class TaskSchedulingService {
   private readonly logger = new Logger(TaskSchedulingService.name);
   constructor(private readonly orderService: OrdersService) {}
 
-  @Cron(CronExpression.EVERY_10_MINUTES)
-  async handleExpireOrders() {
+  @Cron(CronExpression.EVERY_MINUTE)
+  async handleReconcilingOrders() {
     try {
-      await this.orderService.cancelOrder();
+      this.logger.log('Running task: handleReconcilingOrders');
+      await this.orderService.reconcilingOrders();
     } catch (error) {
       this.logger.error(error);
     }

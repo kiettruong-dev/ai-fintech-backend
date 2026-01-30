@@ -1,11 +1,11 @@
-import { renderTemplate } from '@/utils/helpers';
 import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2';
 import { AwsCredentialIdentity } from '@aws-sdk/types';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import * as nodemailer from 'nodemailer';
 import { readFileSync } from 'fs';
 import * as path from 'path';
-import * as nodemailer from 'nodemailer';
+import { renderTemplate } from '@/utils/helpers';
 
 @Injectable()
 export class SESService {
@@ -57,7 +57,12 @@ export class SESService {
     subject: string,
     template: string,
     replacements: Record<string, string>,
-    attachments?: { filename: string; content: Buffer; contentType: string }[],
+    attachments?: {
+      filename: string;
+      content: Buffer;
+      contentType: string;
+      cid?: string;
+    }[],
     cc?: string[],
   ) {
     try {
@@ -77,6 +82,9 @@ export class SESService {
           filename: a.filename,
           content: a.content,
           contentType: a.contentType,
+          cid: a.cid,
+          contentDisposition: a.cid ? 'inline' : 'attachment',
+          encoding: 'base64',
         })),
       });
       const raw = Buffer.isBuffer(mail.message)
@@ -99,6 +107,7 @@ export class SESService {
     } catch (error) {
       console.log('error: ', error);
       this.logger.error(`Failed to send email: ${to.join(', ')}`, error);
+      throw error;
     }
   }
 
@@ -137,7 +146,12 @@ export class SESService {
   async sendEmailActivation(
     to: string,
     content: { customerName: string; qrCodeUrl: string; simName: string },
-    attachments?: { filename: string; content: Buffer; contentType: string }[],
+    attachments?: {
+      filename: string;
+      content: Buffer;
+      contentType: string;
+      cid?: string;
+    }[],
   ): Promise<void> {
     const template: string =
       attachments?.length > 1

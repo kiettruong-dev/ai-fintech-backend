@@ -10,7 +10,6 @@ import { UserModule } from './apis/user/user.module';
 import { SessionModule } from './apis/auth/session/session.module';
 import { JwtAuthGuard } from './apis/auth/guards/jwt-auth.guard';
 import { DeviceModule } from './apis/device/device.module';
-import { LoggerModule } from './core/logger/logger.module';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { ALSModule } from './common/ALS/als.module';
@@ -41,7 +40,7 @@ import { WebhookModule } from './core/webhook/webhook.module';
 
     // CORE
     PrismaModule,
-    LoggerModule,
+    // LoggerModule,
     ALSModule,
     MailModule,
     PaymentGatewayModule,
