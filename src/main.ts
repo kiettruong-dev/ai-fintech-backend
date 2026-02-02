@@ -32,4 +32,8 @@ async function bootstrap() {
   await app.listen(port, '0.0.0.0');
   logger.log(`Application is running on: ${await app.getUrl()}`);
 }
-bootstrap();
+bootstrap().catch((err) => {
+  const logger = new Logger('Bootstrap');
+  logger.error('Error during application bootstrap', err);
+  process.exit(1);
+});

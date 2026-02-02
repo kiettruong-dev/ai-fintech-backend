@@ -13,7 +13,7 @@ export const calculatePagination = (page: number, pageSize: number) => {
   const skip = (Number(page) - 1) * Number(pageSize);
   const limit = Number(pageSize);
   return {
-    skip: skip || DEFAULT_PAGE,
+    skip: skip || 0,
     limit: limit || DEFAULT_PAGE_SIZE,
   };
 };

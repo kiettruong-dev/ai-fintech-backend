@@ -21,6 +21,7 @@ import { OrdersModule } from './apis/orders/orders.module';
 import { PaymentGatewayModule } from './core/payment-gateway/payment-gateway.module';
 import { TaskSchedulingModule } from './core/task-scheduling/task-scheduling.module';
 import { WebhookModule } from './core/webhook/webhook.module';
+import { CustomerModule } from './apis/customer/customer.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { WebhookModule } from './core/webhook/webhook.module';
     DeviceModule,
     EsimModule,
     OrdersModule,
+    CustomerModule,
   ],
   controllers: [AppController],
   providers: [
