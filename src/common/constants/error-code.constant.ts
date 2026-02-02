@@ -150,6 +150,30 @@ export const APP_ERRORS = {
       code: 1309,
       description: 'PayPal flagged transaction as potentially fraudulent',
     },
+    PAY_CONFIG_NOT_FOUND: {
+      code: 1310,
+      description: 'Payment configuration not found',
+    },
+    PAY_CONFIG_INVALID: {
+      code: 1311,
+      description: 'Payment configuration is invalid',
+    },
+    PAY_CONFIG_INACTIVE: {
+      code: 1312,
+      description: 'Payment configuration is inactive',
+    },
+    PAY_CALLBACK_URL_INVALID: {
+      code: 1313,
+      description: 'Callback URL is not in the whitelist',
+    },
+    PAY_METHOD_NOT_SUPPORTED: {
+      code: 1314,
+      description: 'Payment method is not supported',
+    },
+    CUSTOMER_NOT_ALLOWED: {
+      code: 1315,
+      description: 'Customer is not allowed to make purchases',
+    },
   },
   USER: {
     USER_NOT_FOUND: {
@@ -231,6 +255,18 @@ export const APP_ERRORS = {
     ORDER_LIMIT_REACHED: {
       code: 1603,
       description: 'User has exceeded the allowed purchase quantity per day',
+    },
+    ORDER_ALREADY_PAID: {
+      code: 1604,
+      description: 'Order is already paid',
+    },
+    ORDER_PAYMENT_EXPIRED: {
+      code: 1605,
+      description: 'Order payment has expired',
+    },
+    ORDER_BUY_ESIM_FAIL: {
+      code: 1606,
+      description: 'Failed to purchase eSIM for the order',
     },
   },
 };

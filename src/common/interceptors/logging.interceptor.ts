@@ -2,17 +2,17 @@ import {
   CallHandler,
   ExecutionContext,
   Injectable,
+  Logger,
   NestInterceptor,
 } from '@nestjs/common';
 import { catchError, Observable, tap } from 'rxjs';
-import { PinoLogger } from 'nestjs-pino';
-import { randomUUID } from 'crypto';
 import { throwError } from 'rxjs';
 import { Request, Response } from 'express';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
-  constructor(private readonly logger: PinoLogger) {}
+  private readonly logger = new Logger(LoggingInterceptor.name);
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const now = Date.now();
@@ -20,7 +20,7 @@ export class LoggingInterceptor implements NestInterceptor {
     const req = context.switchToHttp().getRequest<Request>();
     const res = context.switchToHttp().getResponse<Response>();
     const requestContext = {
-      requestId: req.id || randomUUID(),
+      requestId: randomUUID(),
       method: req.method,
       url: req.url,
       params: req.params,
@@ -33,14 +33,14 @@ export class LoggingInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    this.logger.info(requestContext, 'Incoming request');
+    this.logger.log('Incoming request');
     return next.handle().pipe(
       tap((responseBody) => {
         const duration = Date.now() - now;
         if (duration > 5000) {
           this.logger.warn(requestContext, 'Incoming request took too long');
         }
-        this.logger.info(
+        this.logger.log(
           {
             requestId: requestContext.requestId,
             statusCode: res.statusCode,
@@ -52,21 +52,10 @@ export class LoggingInterceptor implements NestInterceptor {
       }),
       catchError((err) => {
         const duration = Date.now() - now;
-        this.logger.error(
-          {
-            requestId: requestContext.requestId,
-            method: req.method,
-            url: req.url,
-            statusCode: err.status || 500,
-            duration: `${duration}ms`,
-            error: {
-              message: err.message,
-              stack: err.stack,
-              extra: err,
-            },
-          },
-          'Request failed',
-        );
+        this.logger.error('Request failed', {
+          error: err,
+          duration: `${duration}ms`,
+        });
         return throwError(() => err);
       }),
     );

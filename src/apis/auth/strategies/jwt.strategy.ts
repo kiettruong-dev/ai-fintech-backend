@@ -3,10 +3,10 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Request } from 'express';
 import { Cache } from 'cache-manager';
 import { RedisKey } from '@/common/enums/redis-key.enum';
 import { UserDecoratorType } from '@/common/decorators/user.decorator';
-import { Request } from 'express';
 
 export interface JwtPayload {
   sub: string;

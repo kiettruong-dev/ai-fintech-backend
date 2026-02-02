@@ -1,15 +1,13 @@
 export enum GateWay {
-  CRYPTO = 'CRYPTO',
   PAYPAL = 'PAYPAL',
-  GPAY = 'GPAY',
 }
 
 export enum PaymentMethod {
   PAYPAL_CHECKOUT = 'PAYPAL_CHECKOUT',
 
-  VISA = 'VISA',
-  ATM = 'ATM',
-  QR = 'QR',
+  // VISA = 'VISA',
+  // ATM = 'ATM',
+  // QR = 'QR',
 }
 
 export enum StatusGateway {
@@ -32,6 +30,10 @@ export enum GpayStatus {
   ORDER_VERIFYING = 'ORDER_VERIFYING', // Đơn hàng đang được xác thực
 }
 export enum PaypalStatus {
+  CREATED = 'CREATED',
+  PAYER_ACTION_REQUIRED = 'PAYER_ACTION_REQUIRED',
+  APPROVED = 'APPROVED',
+  VOIDED = 'VOIDED',
   COMPLETED = 'COMPLETED',
   ORDER_NOT_APPROVED = 'ORDER_NOT_APPROVED',
 }

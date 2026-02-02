@@ -1,14 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import * as cookieParser from 'cookie-parser';
-import { ValidationPipe } from '@nestjs/common';
-import { Logger } from 'nestjs-pino';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
   });
+  const logger = new Logger('Bootstrap');
 
   app.set('trust proxy', 1);
   app.use(cookieParser());
@@ -25,9 +25,6 @@ async function bootstrap() {
     origin: '*',
     credentials: true,
   });
-
-  const logger = app.get(Logger);
-  app.useLogger(logger);
 
   app.setGlobalPrefix('v1', { exclude: ['health'] });
 
