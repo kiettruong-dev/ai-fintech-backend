@@ -16,13 +16,13 @@ import {
   PaymentSuccessResponse,
 } from './dto/order.response';
 import { FilterOrderDto } from './dto/filter-order.dto';
-import { GetCustomerOrdersDto, Site } from './dto/get-customer-order.dto';
+import {
+  GetCustomerOrderResponseDto,
+  GetCustomerOrdersDto,
+} from './dto/get-customer-order.dto';
 import { EsimService } from '../esim/esim.service';
 import { PaymentGatewayService } from '@/core/payment-gateway/payment-gateway.service';
 import { OrderStatus } from '@/common/enums/order.enum';
-// import { MailerService } from '@/core/mailer/mailer.interface';
-// import { MAILER_SERVICE } from '@/core/mailer/mailer.provider';
-import { AppResponse, AppResponseWithPagination } from '@/common/app-response';
 
 import {
   GateWay,
@@ -37,11 +37,7 @@ import {
   OrderBodyResponseWithValidate,
 } from '@/common/types/esim.type';
 import { generateQRCode, generateQRListImage } from '@/utils/qrcode';
-import {
-  calculatePagination,
-  generateCode,
-  getDomainFromHeaders,
-} from '@/utils/helpers';
+import { calculatePagination, generateCode } from '@/utils/helpers';
 import { PaypalGateway } from '@/core/payment-gateway/impl/paypal.gateway';
 import { UserDecoratorType } from '@/common/decorators/user.decorator';
 import { APP_ERRORS } from '@/common/constants/error-code.constant';
@@ -696,6 +692,89 @@ export class OrdersService {
         this.logger.error(`Reconcile failed for order ${order.code}`, error);
         throw error;
       }
+    }
+  }
+
+  async getCustomerOrders(customerId: string, query: GetCustomerOrdersDto) {
+    const { page, pageSize, status, from, to, search } = query;
+    const { skip, limit } = calculatePagination(page, pageSize);
+    const whereConditions: any = {
+      customerId,
+    };
+
+    try {
+      if (status) {
+        whereConditions.status = status;
+      }
+      if (from) {
+        whereConditions.createdAt = {
+          ...whereConditions.createdAt,
+          gte: new Date(from),
+        };
+      }
+      if (to) {
+        whereConditions.createdAt = {
+          ...whereConditions.createdAt,
+          lte: new Date(to),
+        };
+      }
+      if (search) {
+        whereConditions.OR = [
+          {
+            code: {
+              contains: search,
+              mode: 'insensitive',
+            },
+          },
+          {
+            paymentId: {
+              contains: search,
+              mode: 'insensitive',
+            },
+          },
+        ];
+      }
+
+      const [orders, total] = await this.databaseService.$transaction([
+        this.databaseService.order.findMany({
+          where: whereConditions,
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          include: {
+            customer: {
+              select: {
+                id: true,
+                fullName: true,
+                code: true,
+              },
+            },
+            orderItems: true,
+            paymentConfig: {
+              select: {
+                name: true,
+                method: true,
+                currency: true,
+              },
+            },
+          },
+        }),
+        this.databaseService.order.count({
+          where: whereConditions,
+        }),
+      ]);
+
+      const data = orders.map(
+        (order) => new GetCustomerOrderResponseDto(order),
+      );
+      return {
+        items: data,
+        total,
+        page,
+        pageSize,
+      };
+    } catch (error) {
+      throw error;
     }
   }
 }

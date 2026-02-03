@@ -1,7 +1,5 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
-// import { CustomerResponseDto } from './dto/response.dto';
-import { FilterCustomerDto } from './dto/filter-customer';
-// import { UserDecoratorType } from '@/common/decorators/user.decorator';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { FilterCustomerDto, GetIdCustomerDto } from './dto/filter-customer';
 import { calculatePagination } from '@/utils/helpers';
 import { PrismaService } from '@/prisma/prisma.service';
 
@@ -9,32 +7,35 @@ import { PrismaService } from '@/prisma/prisma.service';
 export class CustomerService {
   constructor(private readonly databaseService: PrismaService) {}
 
-  // async getCustomer(
-  //   user: UserDecoratorType,
-  // ): Promise<AppResponse<CustomerResponseDto>> {
-  //   const customer = await this.databaseService.customer.findUnique({
-  //     where: { id: user.id },
-  //     select: {
-  //       id: true,
-  //       email: true,
-  //       firstName: true,
-  //       lastName: true,
-  //       country: true,
-  //       phone: true,
-  //       address: true,
-  //     },
-  //   });
+  async getCustomerDetails({ customerId }: GetIdCustomerDto) {
+    const customer = await this.databaseService.customer.findUnique({
+      where: { id: customerId },
+      include: {
+        user: {
+          select: {
+            email: true,
+            method: true,
+            lastLogin: true,
+            status: true,
+          },
+        },
+      },
+    });
 
-  //   if (!customer) {
-  //     throw new NotFoundException('Customer not found');
-  //   }
+    if (!customer) {
+      throw new NotFoundException('Customer not found');
+    }
 
-  //   return new AppResponse({
-  //     data: customer,
-  //     message: 'Customer fetched successfully',
-  //     statusCode: HttpStatus.OK,
-  //   });
-  // }
+    return {
+      ...customer,
+      email: customer.user?.email || null,
+      authMethod: customer.user?.method || null,
+      lastLogin: customer.user?.lastLogin || null,
+      status: customer.user?.status || null,
+      user: undefined as undefined,
+      message: 'Customer fetched successfully',
+    };
+  }
 
   async getAllCustomers({
     page,

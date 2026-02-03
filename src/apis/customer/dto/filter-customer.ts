@@ -40,3 +40,12 @@ export class FilterCustomerDto extends PaginateDto {
   @IsEnum(AUTH_METHOD)
   method?: string | null;
 }
+
+export class GetIdCustomerDto {
+  @ApiPropertyOptional({
+    example: '39210333-a36a-4fec-9e81-8783bd204778',
+    description: 'Customer ID',
+  })
+  @IsString()
+  customerId: string;
+}

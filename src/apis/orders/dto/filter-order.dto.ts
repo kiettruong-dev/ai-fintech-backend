@@ -15,7 +15,7 @@ export class FilterOrderDto extends PaginateDto {
   @ApiPropertyOptional({
     enum: OrderStatus,
     description: 'Status of the order',
-    example: OrderStatus.ORDER_SUCCESS,
+    example: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
   })
   @IsEnum(OrderStatus, {
     message: `Status must be one of ${Object.values(OrderStatus).join(', ')}`,

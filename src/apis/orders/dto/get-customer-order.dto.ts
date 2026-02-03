@@ -1,24 +1,13 @@
-import {
-  IsDateString,
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginateDto } from '@/common/dto/paginate.dto';
 import { OrderStatus } from '@/common/enums/order.enum';
-
-export enum Site {
-  GOESIM_STORE = 'GOESIM_STORE',
-  GOESIM_COM_VN = 'GOESIM_COM_VN',
-}
 
 export class GetCustomerOrdersDto extends PaginateDto {
   @ApiPropertyOptional({
     enum: OrderStatus,
     description: 'Status of the order',
-    example: OrderStatus.ORDER_SUCCESS,
+    example: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
   })
   @IsEnum(OrderStatus, {
     message: `Status must be one of ${Object.values(OrderStatus).join(', ')}`,
@@ -49,20 +38,69 @@ export class GetCustomerOrdersDto extends PaginateDto {
   to: string;
 
   @ApiPropertyOptional({
-    description:
-      'Search keyword (e.g., by payment id, email customer, phone customer)',
-    example: 'john.doe@gmail.com',
+    description: 'Search keyword (e.g., by order code,)',
+    example: 'ORDER123456',
   })
   @IsOptional()
   @IsString()
   search: string;
+}
 
-  @ApiProperty({
-    description: 'Site of the order',
-    example: Site.GOESIM_STORE,
-    enum: Site,
-  })
-  @IsEnum(Site)
-  @IsNotEmpty()
-  site: Site;
+export class GetCustomerOrderResponseDto {
+  constructor(data: any) {
+    this.id = data.id;
+    this.code = data.code;
+    this.createdAt = data.createdAt;
+    this.currency = data.currency;
+    this.description = data.description;
+    this.expiredTime = data.expiredTime;
+    this.feeAmount = data.feeAmount;
+    this.totalAmount = data.totalAmount;
+    this.originalAmount = data.originalAmount;
+    this.status = data.status;
+    this.orderItems = data.orderItems;
+    this.paymentMethod = data.paymentConfig;
+    this.customer = data.customer;
+  }
+  code: string;
+  createdAt: string;
+  currency: string;
+  customerId: string;
+  description: string;
+  email: string;
+  expiredTime: string;
+  feeAmount: number;
+  id: number;
+  metadata: null;
+  orderItems: OrderItem[];
+  originalAmount: number;
+  paymentMethod: PaymentConfig;
+  status: string;
+  totalAmount: number;
+  updatedAt: string;
+  customer: Customer;
+}
+interface OrderItem {
+  bundle: string;
+  createdAt: string;
+  description: string;
+  id: number;
+  metadata: null;
+  orderId: number;
+  orderReference: null | string;
+  price: number;
+  quantity: number;
+  updatedAt: string;
+}
+
+interface PaymentConfig {
+  currency: string;
+  method: string;
+  name: string;
+}
+
+interface Customer {
+  id: string;
+  code: string;
+  fullName: string;
 }
