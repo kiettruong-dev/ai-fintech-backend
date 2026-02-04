@@ -37,6 +37,22 @@ export class CustomerService {
     };
   }
 
+  async getCustomerByUserId(userId: string) {
+    return this.databaseService.customer.findUnique({
+      where: { userId },
+      include: {
+        user: {
+          select: {
+            email: true,
+            method: true,
+            lastLogin: true,
+            status: true,
+          },
+        },
+      },
+    });
+  }
+
   async getAllCustomers({
     page,
     pageSize,

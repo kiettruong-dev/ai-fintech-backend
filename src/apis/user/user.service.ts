@@ -4,23 +4,22 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { AppResponse } from '@/common/app-response';
+import * as bcrypt from 'bcrypt';
+import { RegisterDto } from './dto/register.dto';
+import { VerifyRegisterDto } from './dto/verify-register.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { SetPasswordDto } from './dto/set-password.dto';
+import { OtpService } from '../otp/otp.service';
+import { SessionService } from '../auth/session/session.service';
 import { PrismaService } from '@/prisma/prisma.service';
+import { UserDecoratorType } from '@/common/decorators/user.decorator';
 import {
   AUTH_METHOD,
   CUSTOMER_STATUS,
   USER_STATUS,
 } from '@/common/enums/user.enum';
 import { APP_ERRORS } from '@/common/constants/error-code.constant';
-import * as bcrypt from 'bcrypt';
 import { generateCode } from '@/utils/helpers';
-import { OtpService } from '../otp/otp.service';
-import { RegisterDto } from './dto/register.dto';
-import { VerifyRegisterDto } from './dto/verify-register.dto';
-import { UserDecoratorType } from '@/common/decorators/user.decorator';
-import { SessionService } from '../auth/session/session.service';
-import { ChangePasswordDto } from './dto/change-password.dto';
-import { SetPasswordDto } from './dto/set-password.dto';
 import { ROLE } from '@/common/enums/role.enum';
 import { SERVICE_OTP } from '@/common/enums/redis-key.enum';
 @Injectable()
@@ -40,6 +39,20 @@ export class UserService {
         },
       },
     });
+  }
+  async findUserById(id: string) {
+    const user = await this.prismaService.user.findUnique({
+      where: { id },
+      include: {
+        role: {
+          select: { code: true },
+        },
+        Customers: {
+          select: { id: true, fullName: true, code: true },
+        },
+      },
+    });
+    return user;
   }
 
   async registerUser(registerDto: RegisterDto) {

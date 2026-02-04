@@ -1,23 +1,10 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpStatus,
-  Param,
-  Post,
-  Query,
-  Req,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
-  ApiBearerAuth,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOperation,
-  ApiResponse,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { OrdersService } from './orders.service';
@@ -26,25 +13,20 @@ import { PaymentSuccessDto } from './dto/payment-success.dto';
 import { FilterOrderDto } from './dto/filter-order.dto';
 import {
   OrderCreationResponse,
-  OrderResponseDetail,
-  OrdersResponse,
   PaymentSuccessResponse,
 } from './dto/order.response';
 import { GetCustomerOrdersDto } from './dto/get-customer-order.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '@/common/decorators/roles.decorator';
+import { CustomerService } from '../customer/customer.service';
 import { AppResponse } from '@/common/app-response';
-import {
-  ApiPaginatedResponse,
-  ApiResponseWithData,
-} from '@/common/decorators/app-response.decorator';
 import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
 
 @ApiTags('Orders')
 @Controller('orders')
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(
+    private readonly ordersService: OrdersService,
+    private readonly customerService: CustomerService,
+  ) {}
 
   @ApiOperation({
     summary: 'Create an order eSIM',
@@ -156,87 +138,19 @@ export class OrdersController {
     return this.ordersService.paymentSuccess(paymentSuccessDto);
   }
 
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(Role.ADMIN)
-  // @ApiBearerAuth()
-  // @ApiOperation({
-  //   summary: 'Get list of orders (Admin only)',
-  //   description: 'Get list of orders (Admin only)',
-  // })
-  // @ApiPaginatedResponse(OrdersResponse, {
-  //   status: HttpStatus.OK,
-  //   message: 'Get list of orders successfully',
-  //   description: 'Get list of orders successfully',
-  // })
-  // @ApiUnauthorizedResponse({
-  //   description: 'Unauthorized',
-  //   schema: {
-  //     example: {
-  //       statusCode: 401,
-  //       message: 'Unauthorized',
-  //       error: 'Unauthorized',
-  //     },
-  //   },
-  // })
-  // @ApiResponse({
-  //   status: HttpStatus.INTERNAL_SERVER_ERROR,
-  //   description: 'Unexpected error while retrieving tokens',
-  //   content: {
-  //     'application/json': {
-  //       example: {
-  //         statusCode: 500,
-  //         message: 'Failed to retrieve tokens',
-  //         error: 'Internal Server Error',
-  //       },
-  //     },
-  //   },
-  // })
-  // @Get()
-  // getHistoryOrders(@Query() filterOrderDto: FilterOrderDto) {
-  //   return this.ordersService.getHistoryOrders(filterOrderDto);
-  // }
+  @Get()
+  getHistoryOrders(@Query() filterOrderDto: FilterOrderDto) {
+    return this.ordersService.getHistoryOrders(filterOrderDto);
+  }
 
-  // @UseGuards(JwtAuthGuard)
-  // @ApiBearerAuth()
-  // @ApiOperation({
-  //   summary: 'Get list of orders for customer',
-  //   description: 'Get list of orders for customer',
-  // })
-  // @ApiPaginatedResponse(OrdersResponse, {
-  //   status: HttpStatus.OK,
-  //   message: 'Get list of orders successfully',
-  //   description: 'Get list of orders successfully',
-  // })
-  // @ApiUnauthorizedResponse({
-  //   description: 'Unauthorized',
-  //   schema: {
-  //     example: {
-  //       statusCode: 401,
-  //       message: 'Unauthorized',
-  //       error: 'Unauthorized',
-  //     },
-  //   },
-  // })
-  // @ApiResponse({
-  //   status: HttpStatus.INTERNAL_SERVER_ERROR,
-  //   description: 'Unexpected error while retrieving tokens',
-  //   content: {
-  //     'application/json': {
-  //       example: {
-  //         statusCode: 500,
-  //         message: 'Failed to retrieve tokens',
-  //         error: 'Internal Server Error',
-  //       },
-  //     },
-  //   },
-  // })
-  // @Get('customers')
-  // getCustomerOrders(
-  //   @User() user: UserDecoratorType,
-  //   @Query() query: GetCustomerOrdersDto,
-  // ) {
-  //   return this.ordersService.getCustomerOrders(user, query);
-  // }
+  @Get('customers')
+  async getCustomerOrders(
+    @User() user: UserDecoratorType,
+    @Query() query: GetCustomerOrdersDto,
+  ) {
+    const { id } = await this.customerService.getCustomerByUserId(user.id);
+    return this.ordersService.getCustomerOrders(id, query);
+  }
 
   // @UseGuards(JwtAuthGuard, RolesGuard)
   // @Roles(Role.ADMIN)

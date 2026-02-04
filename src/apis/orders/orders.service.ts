@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-enum-comparison */
 import {
   BadRequestException,
-  HttpStatus,
-  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -11,10 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { PaymentSuccessDto } from './dto/payment-success.dto';
-import {
-  OrderCreationResponse,
-  PaymentSuccessResponse,
-} from './dto/order.response';
+import { PaymentSuccessResponse } from './dto/order.response';
 import { FilterOrderDto } from './dto/filter-order.dto';
 import {
   GetCustomerOrderResponseDto,
@@ -31,11 +26,7 @@ import {
   StatusGateway,
 } from '@/common/enums/payment-config.enum';
 import { Currency } from '@/common/enums/currency.enum';
-import {
-  AssignmentResponse,
-  OrderBodyResponseWithTransaction,
-  OrderBodyResponseWithValidate,
-} from '@/common/types/esim.type';
+import { AssignmentResponse } from '@/common/types/esim.type';
 import { generateQRCode, generateQRListImage } from '@/utils/qrcode';
 import { calculatePagination, generateCode } from '@/utils/helpers';
 import { PaypalGateway } from '@/core/payment-gateway/impl/paypal.gateway';
@@ -50,10 +41,6 @@ const getCurrency: Record<PaymentMethod, Currency> = {
 };
 
 const getCurrencyOrder: Record<PaymentMethod, Currency> = {
-  [PaymentMethod.PAYPAL_CHECKOUT]: Currency.USD,
-};
-
-const getBaseCurrency: Record<PaymentMethod, Currency> = {
   [PaymentMethod.PAYPAL_CHECKOUT]: Currency.USD,
 };
 
@@ -735,6 +722,126 @@ export class OrdersService {
         ];
       }
 
+      const [orders, total] = await this.databaseService.$transaction([
+        this.databaseService.order.findMany({
+          where: whereConditions,
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          include: {
+            customer: {
+              select: {
+                id: true,
+                fullName: true,
+                code: true,
+              },
+            },
+            orderItems: true,
+            paymentConfig: {
+              select: {
+                name: true,
+                method: true,
+                currency: true,
+              },
+            },
+          },
+        }),
+        this.databaseService.order.count({
+          where: whereConditions,
+        }),
+      ]);
+
+      const data = orders.map(
+        (order) => new GetCustomerOrderResponseDto(order),
+      );
+      return {
+        items: data,
+        total,
+        page,
+        pageSize,
+      };
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async getHistoryOrders({
+    from,
+    to,
+    status,
+    search,
+    page,
+    pageSize,
+  }: FilterOrderDto) {
+    try {
+      const { skip, limit } = calculatePagination(page, pageSize);
+      const whereConditions: any = {};
+      if (from || to) {
+        whereConditions.createdAt = {};
+        if (from) {
+          const fromDate = new Date(from);
+          fromDate.setHours(0, 0, 0, 0);
+          whereConditions.createdAt.gte = fromDate;
+        }
+        if (to) {
+          const toDate = new Date(to);
+          toDate.setHours(23, 59, 59, 999);
+          whereConditions.createdAt.lte = toDate;
+        }
+      }
+      if (status) {
+        whereConditions.status = status;
+      }
+      if (search) {
+        whereConditions.OR = [
+          {
+            customer: {
+              fullName: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          },
+          {
+            customer: {
+              code: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          },
+          {
+            customer: {
+              phone: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          },
+          {
+            customer: {
+              user: {
+                email: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
+              },
+            },
+          },
+          {
+            code: {
+              contains: search,
+              mode: 'insensitive',
+            },
+          },
+          {
+            paymentId: {
+              contains: search,
+              mode: 'insensitive',
+            },
+          },
+        ];
+      }
       const [orders, total] = await this.databaseService.$transaction([
         this.databaseService.order.findMany({
           where: whereConditions,
