@@ -23,6 +23,7 @@ import { TaskSchedulingModule } from './core/task-scheduling/task-scheduling.mod
 import { WebhookModule } from './core/webhook/webhook.module';
 import { CustomerModule } from './apis/customer/customer.module';
 import { StatisticalModule } from './apis/statistical/statistical.module';
+import { PaymentConfigModule } from './apis/payment-config/payment-config.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { StatisticalModule } from './apis/statistical/statistical.module';
     OrdersModule,
     CustomerModule,
     StatisticalModule,
+    PaymentConfigModule,
   ],
   controllers: [AppController],
   providers: [

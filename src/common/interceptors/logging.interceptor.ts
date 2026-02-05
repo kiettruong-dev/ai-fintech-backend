@@ -41,13 +41,13 @@ export class LoggingInterceptor implements NestInterceptor {
           this.logger.warn(requestContext, 'Incoming request took too long');
         }
         this.logger.log(
-          {
-            requestId: requestContext.requestId,
-            statusCode: res.statusCode,
-            duration: `${duration}ms`,
-            response: responseBody,
-          },
           `Request completed ${req.method} ${req.url} ${res.statusCode} - ${duration}ms`,
+          // {
+          //   requestId: requestContext.requestId,
+          //   statusCode: res.statusCode,
+          //   duration: `${duration}ms`,
+          //   response: responseBody,
+          // },
         );
       }),
       catchError((err) => {

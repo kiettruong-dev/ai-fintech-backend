@@ -80,6 +80,44 @@ export class GetCustomerOrderResponseDto {
   updatedAt: string;
   customer: Customer;
 }
+export class GetOrderDetailResponseDto {
+  constructor(data: any) {
+    this.id = data.id;
+    this.code = data.code;
+    this.createdAt = data.createdAt;
+    this.currency = data.currency;
+    this.description = data.description;
+    this.expiredTime = data.expiredTime;
+    this.feeAmount = data.feeAmount;
+    this.totalAmount = data.totalAmount;
+    this.originalAmount = data.originalAmount;
+    this.status = data.status;
+    this.orderItems = data.orderItems;
+    this.paymentMethod = data.paymentConfig;
+    this.customer = data.customer;
+    this.paymentId = data.paymentId;
+    this.providerTransactionId = data.providerTransactionId;
+  }
+  code: string;
+  createdAt: string;
+  currency: string;
+  customerId: string;
+  description: string;
+  email: string;
+  expiredTime: string;
+  feeAmount: number;
+  id: number;
+  metadata: null;
+  orderItems: OrderItem[];
+  originalAmount: number;
+  paymentMethod: PaymentConfig;
+  status: string;
+  totalAmount: number;
+  updatedAt: string;
+  customer: Customer;
+  paymentId: string;
+  providerTransactionId: string;
+}
 interface OrderItem {
   bundle: string;
   createdAt: string;

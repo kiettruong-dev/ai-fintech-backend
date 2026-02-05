@@ -14,6 +14,7 @@ import { FilterOrderDto } from './dto/filter-order.dto';
 import {
   GetCustomerOrderResponseDto,
   GetCustomerOrdersDto,
+  GetOrderDetailResponseDto,
 } from './dto/get-customer-order.dto';
 import { EsimService } from '../esim/esim.service';
 import { PaymentGatewayService } from '@/core/payment-gateway/payment-gateway.service';
@@ -239,6 +240,7 @@ export class OrdersService {
               email: user?.email ?? null,
             },
           });
+
           paymentData.requestId = orderCode;
           const paymentResult: any =
             await this.paymentGatewayService.createPaymentStrategy(
@@ -270,8 +272,13 @@ export class OrdersService {
             paymentResult.request_id = paymentData.requestId;
             paymentResult.total_amount = totalAmount;
           }
+
           this.logger.debug(JSON.stringify(paymentResult));
-          return { ...paymentResult, expired_time: expiredTime };
+          return {
+            ...paymentResult,
+            expired_time: expiredTime,
+            orderId: order.id,
+          };
         },
       );
       delete result.signature;
@@ -283,6 +290,14 @@ export class OrdersService {
         expiredTime: result.expired_time,
         paymentMethod: paymentMethod,
       };
+
+      await this.transitionOrderStatus({
+        orderId: result.orderId,
+        toStatus: OrderStatus.ORDER_PENDING_PAYMENT,
+        fromStatus: null,
+        source: 'CREATE_ORDER',
+        note: 'Order created and pending payment',
+      });
       return {
         ...data,
         message: 'Create order success',
@@ -413,19 +428,34 @@ export class OrdersService {
           orderId: order.requestId,
         }),
       ]);
-      await this.databaseService.order.update({
-        where: { id: order.id },
-        data: {
-          status: OrderStatus.ORDER_DELIVERED,
-        },
+      // await this.databaseService.order.update({
+      //   where: { id: order.id },
+      //   data: {
+      //     status: OrderStatus.ORDER_DELIVERED,
+      //   },
+      // });
+      await this.transitionOrderStatus({
+        orderId: order.id,
+        toStatus: OrderStatus.ORDER_DELIVERED,
+        fromStatus: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
+        source: 'SEND_MAIL_DELIVER',
+        note: 'Order delivered and email sent to customer',
       });
+
       return responseData;
     } catch (error) {
-      await this.databaseService.order.update({
-        where: { id: order.id },
-        data: {
-          status: OrderStatus.ORDER_DELIVERED_FAILED,
-        },
+      // await this.databaseService.order.update({
+      //   where: { id: order.id },
+      //   data: {
+      //     status: OrderStatus.ORDER_DELIVERED_FAILED,
+      //   },
+      // });
+      await this.transitionOrderStatus({
+        orderId: order.id,
+        toStatus: OrderStatus.ORDER_DELIVERED_FAILED,
+        fromStatus: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
+        source: 'SEND_MAIL_DELIVER_FAILED',
+        note: 'Failed to send delivery email to customer',
       });
 
       this.logger.error(
@@ -439,24 +469,33 @@ export class OrdersService {
     }
   }
 
-  async confirmAndDeliverOrder(orderCode: string) {
+  async confirmAndDeliverOrder(orderId: number) {
+    const fromStatus = OrderStatus.ORDER_PAYMENT_SUCCESS;
+    const toStatus = OrderStatus.ORDER_BUY_ESIM_SUCCESS;
     const claimed = await this.databaseService.order.updateMany({
       where: {
-        code: orderCode,
-        status: OrderStatus.ORDER_PAYMENT_SUCCESS,
+        id: orderId,
+        status: fromStatus,
       },
       data: {
-        status: OrderStatus.ORDER_BUY_ESIM_SUCCESS,
+        status: toStatus,
       },
     });
 
     if (claimed.count === 0) {
-      this.logger.warn(`[FULFILLMENT] Order already processed: ${orderCode}`);
+      this.logger.warn(`[FULFILLMENT] Order already processed: ${orderId}`);
       return null;
     }
 
+    await this.transitionOrderStatus({
+      orderId: orderId,
+      toStatus: toStatus,
+      fromStatus: fromStatus,
+      source: 'CONFIRM_AND_DELIVER_ORDER',
+      note: 'Order payment confirmed, proceeding to buy eSIM',
+    });
     const order = await this.databaseService.order.findUnique({
-      where: { code: orderCode },
+      where: { id: orderId },
       include: {
         orderItems: true,
         customer: true,
@@ -478,11 +517,18 @@ export class OrdersService {
     } catch (error) {
       this.logger.error(`[FULFILLMENT] Buy eSIM failed`, error);
 
-      await this.databaseService.order.update({
-        where: { id: order.id },
-        data: {
-          status: OrderStatus.ORDER_BUY_ESIM_FAILED,
-        },
+      // await this.databaseService.order.update({
+      //   where: { id: order.id },
+      //   data: {
+      //     status: OrderStatus.ORDER_BUY_ESIM_FAILED,
+      //   },
+      // });
+      await this.transitionOrderStatus({
+        orderId: order.id,
+        toStatus: OrderStatus.ORDER_BUY_ESIM_FAILED,
+        fromStatus: fromStatus,
+        source: 'CONFIRM_AND_DELIVER_ORDER_BUY_ESIM_FAILED',
+        note: 'Failed to buy eSIM for the order',
       });
 
       throw new BadRequestException({
@@ -493,7 +539,7 @@ export class OrdersService {
 
     const result = await this.sendMailDeliver(order, esim);
 
-    this.logger.log(`[FULFILLMENT] Order ${orderCode} delivered`);
+    this.logger.log(`[FULFILLMENT] Order ${orderId} delivered`);
     return result;
   }
 
@@ -545,17 +591,28 @@ export class OrdersService {
         };
       }
 
-      await this.databaseService.order.update({
-        where: { id: order.id },
-        data: {
-          status: OrderStatus.ORDER_VERIFYING_PAYMENT,
-        },
+      // await this.databaseService.order.update({
+      //   where: { id: order.id },
+      //   data: {
+      //     status: OrderStatus.ORDER_VERIFYING_PAYMENT,
+      //   },
+      // });
+      await this.transitionOrderStatus({
+        orderId: order.id,
+        toStatus: OrderStatus.ORDER_VERIFYING_PAYMENT,
+        fromStatus: OrderStatus.ORDER_PENDING_PAYMENT,
+        source: 'PAYMENT_SUCCESS_METHOD',
+        note: 'Order payment is being verified',
       });
-
       try {
         const paymentResult = await this.paypalGateway.capturePayment({
           token: order.paymentId,
         });
+        console.log('paymentResult: ', paymentResult);
+        console.log(
+          'paymentResult purchase_units: ',
+          paymentResult.purchase_units[0],
+        );
 
         const capture =
           paymentResult?.purchase_units?.[0]?.payments?.captures?.[0];
@@ -564,16 +621,25 @@ export class OrdersService {
           paymentResult.status === PaypalStatus.COMPLETED &&
           capture?.status === PaypalStatus.COMPLETED
         ) {
-          await this.databaseService.order.update({
-            where: { id: order.id },
-            data: {
-              status: OrderStatus.ORDER_PAYMENT_SUCCESS,
-            },
-          });
+          await Promise.all([
+            this.databaseService.order.update({
+              where: { id: order.id },
+              data: {
+                providerTransactionId: capture.id,
+              },
+            }),
+            this.transitionOrderStatus({
+              orderId: order.id,
+              toStatus: OrderStatus.ORDER_PAYMENT_SUCCESS,
+              fromStatus: OrderStatus.ORDER_VERIFYING_PAYMENT,
+              source: 'PAYMENT_SUCCESS_METHOD_CAPTURE_COMPLETED',
+              note: 'Order payment captured successfully',
+            }),
+          ]);
 
-          const result = await this.confirmAndDeliverOrder(order.code);
+          const result = await this.confirmAndDeliverOrder(order.id);
           return {
-            ...result,
+            items: result,
           };
         }
 
@@ -622,12 +688,15 @@ export class OrdersService {
           this.logger.debug(
             `Order ${order.code} is completed but not updated, updating status`,
           );
-          await this.databaseService.order.update({
-            where: { id: order.id },
-            data: { status: OrderStatus.ORDER_PAYMENT_SUCCESS },
+          await this.transitionOrderStatus({
+            orderId: order.id,
+            toStatus: OrderStatus.ORDER_PAYMENT_SUCCESS,
+            fromStatus: order.status as OrderStatus,
+            source: 'RECONCILE_ORDER_COMPLETED',
+            note: 'Order payment completed during reconciliation',
           });
 
-          await this.confirmAndDeliverOrder(order.code);
+          await this.confirmAndDeliverOrder(order.id);
           continue;
         }
 
@@ -635,9 +704,16 @@ export class OrdersService {
           this.logger.debug(
             `Order ${order.code} is approved but not captured, trying to capture`,
           );
-          await this.databaseService.order.update({
-            where: { id: order.id },
-            data: { status: OrderStatus.ORDER_VERIFYING_PAYMENT },
+          // await this.databaseService.order.update({
+          //   where: { id: order.id },
+          //   data: { status: OrderStatus.ORDER_VERIFYING_PAYMENT },
+          // });
+          await this.transitionOrderStatus({
+            orderId: order.id,
+            toStatus: OrderStatus.ORDER_VERIFYING_PAYMENT,
+            fromStatus: order.status as OrderStatus,
+            source: 'RECONCILE_ORDER_APPROVED',
+            note: 'Order payment approved during reconciliation, trying to capture',
           });
 
           try {
@@ -646,12 +722,27 @@ export class OrdersService {
             });
 
             if (capture.status === PaypalStatus.COMPLETED) {
-              await this.databaseService.order.update({
-                where: { id: order.id },
-                data: { status: OrderStatus.ORDER_PAYMENT_SUCCESS },
-              });
+              // await this.databaseService.order.update({
+              //   where: { id: order.id },
+              //   data: { status: OrderStatus.ORDER_PAYMENT_SUCCESS },
+              // });
 
-              await this.confirmAndDeliverOrder(order.code);
+              await Promise.all([
+                this.transitionOrderStatus({
+                  orderId: order.id,
+                  toStatus: OrderStatus.ORDER_PAYMENT_SUCCESS,
+                  fromStatus: OrderStatus.ORDER_VERIFYING_PAYMENT,
+                  source: 'RECONCILE_ORDER_CAPTURE_COMPLETED',
+                  note: 'Order payment captured successfully during reconciliation',
+                }),
+                this.databaseService.order.update({
+                  where: { id: order.id },
+                  data: {
+                    providerTransactionId: capture.id,
+                  },
+                }),
+              ]);
+              await this.confirmAndDeliverOrder(order.id);
             }
           } catch {
             this.logger.warn(
@@ -668,16 +759,36 @@ export class OrdersService {
           this.logger.debug(
             `Order ${order.code} is not paid and expired, canceling order`,
           );
-          await this.databaseService.order.update({
-            where: { id: order.id },
-            data: { status: OrderStatus.ORDER_EXPIRED_PAYMENT },
+          // await this.databaseService.order.update({
+          //   where: { id: order.id },
+          //   data: { status: OrderStatus.ORDER_EXPIRED_PAYMENT },
+          // });
+          await this.transitionOrderStatus({
+            orderId: order.id,
+            toStatus: OrderStatus.ORDER_EXPIRED_PAYMENT,
+            fromStatus: order.status as OrderStatus,
+            source: 'RECONCILE_ORDER_EXPIRED',
+            note: 'Order payment expired during reconciliation',
           });
 
           this.logger.log(`Order ${order.code} expired and canceled`);
         }
       } catch (error) {
-        this.logger.error(`Reconcile failed for order ${order.code}`, error);
-        throw error;
+        if (error.response.data.name === 'RESOURCE_NOT_FOUND') {
+          this.logger.debug(
+            `Order ${order.code} payment not found in PayPal, marking as expired`,
+          );
+          await this.transitionOrderStatus({
+            orderId: order.id,
+            toStatus: OrderStatus.ORDER_EXPIRED_PAYMENT,
+            fromStatus: order.status as OrderStatus,
+            source: 'RECONCILE_ORDER_EXPIRED',
+            note: 'Order payment expired during reconciliation',
+          });
+        } else {
+          this.logger.error(`Reconcile failed for order ${order.code}`, error);
+          throw error;
+        }
       }
     }
   }
@@ -819,13 +930,9 @@ export class OrdersService {
             },
           },
           {
-            customer: {
-              user: {
-                email: {
-                  contains: search,
-                  mode: 'insensitive',
-                },
-              },
+            email: {
+              contains: search,
+              mode: 'insensitive',
             },
           },
           {
@@ -880,6 +987,101 @@ export class OrdersService {
         page,
         pageSize,
       };
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async getOrder(id: number) {
+    try {
+      const order = await this.databaseService.order.findUniqueOrThrow({
+        where: { id },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              fullName: true,
+              code: true,
+              phone: true,
+              address: true,
+              country: true,
+            },
+          },
+          orderItems: true,
+          paymentConfig: {
+            select: {
+              name: true,
+              method: true,
+              currency: true,
+            },
+          },
+        },
+      });
+      return new GetOrderDetailResponseDto(order);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async transitionOrderStatus(params: {
+    orderId: number;
+    toStatus: OrderStatus;
+    fromStatus?: OrderStatus;
+    source: string;
+    note?: string;
+  }) {
+    const { orderId, toStatus, fromStatus, source, note } = params;
+    try {
+      await this.databaseService.$transaction(async (session) => {
+        const order = await session.order.findUnique({
+          where: { id: orderId },
+        });
+        if (!order) {
+          return;
+        }
+        const fromStatusValue =
+          typeof fromStatus !== 'undefined'
+            ? fromStatus
+            : (order.status ?? null);
+        console.log('fromStatusValue: ', fromStatusValue);
+        if (fromStatusValue === toStatus) {
+          return;
+        }
+
+        await session.order.update({
+          where: { id: orderId },
+          data: {
+            status: toStatus,
+          },
+        });
+
+        await session.orderStatusHistory.create({
+          data: {
+            order: {
+              connect: { id: orderId },
+            },
+            fromStatus: fromStatusValue,
+            toStatus: toStatus,
+            source,
+            note,
+          },
+        });
+      });
+    } catch (error) {
+      this.logger.error(
+        `Failed to add history status for order ${orderId}`,
+        error,
+      );
+    }
+  }
+
+  async getOrderStatusHistory(orderId: number) {
+    try {
+      const history = await this.databaseService.orderStatusHistory.findMany({
+        where: { orderId },
+        orderBy: { createdAt: 'desc' },
+      });
+      return history;
     } catch (error) {
       throw error;
     }

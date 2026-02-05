@@ -60,7 +60,8 @@ export const ModelName = {
   Refund: 'Refund',
   Bank: 'Bank',
   DeviceBrand: 'DeviceBrand',
-  DeviceModel: 'DeviceModel'
+  DeviceModel: 'DeviceModel',
+  OrderStatusHistory: 'OrderStatusHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -156,6 +157,7 @@ export const OrderScalarFieldEnum = {
   paymentMethod: 'paymentMethod',
   paymentUrl: 'paymentUrl',
   paymentId: 'paymentId',
+  providerTransactionId: 'providerTransactionId',
   expiredTime: 'expiredTime',
   requestId: 'requestId',
   originalAmount: 'originalAmount',
@@ -251,6 +253,19 @@ export const DeviceModelScalarFieldEnum = {
 } as const
 
 export type DeviceModelScalarFieldEnum = (typeof DeviceModelScalarFieldEnum)[keyof typeof DeviceModelScalarFieldEnum]
+
+
+export const OrderStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  source: 'source',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderStatusHistoryScalarFieldEnum = (typeof OrderStatusHistoryScalarFieldEnum)[keyof typeof OrderStatusHistoryScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -87,3 +87,8 @@ export type DeviceBrand = Prisma.DeviceBrandModel
  * 
  */
 export type DeviceModel = Prisma.DeviceModelModel
+/**
+ * Model OrderStatusHistory
+ * 
+ */
+export type OrderStatusHistory = Prisma.OrderStatusHistoryModel

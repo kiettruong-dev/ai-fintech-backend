@@ -1,4 +1,12 @@
-import { Body, Controller, Get, HttpStatus, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -152,43 +160,13 @@ export class OrdersController {
     return this.ordersService.getCustomerOrders(id, query);
   }
 
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(Role.ADMIN)
-  // @ApiBearerAuth()
-  // @ApiOperation({
-  //   summary: 'Get detail of order (Admin only)',
-  //   description: 'Get detail of order (Admin only)',
-  // })
-  // @ApiResponseWithData(OrderResponseDetail, {
-  //   status: HttpStatus.OK,
-  //   message: 'Get detail of order successfully',
-  //   description: 'Get detail of order successfully',
-  // })
-  // @ApiUnauthorizedResponse({
-  //   description: 'Unauthorized',
-  //   schema: {
-  //     example: {
-  //       statusCode: 401,
-  //       message: 'Unauthorized',
-  //       error: 'Unauthorized',
-  //     },
-  //   },
-  // })
-  // @ApiResponse({
-  //   status: HttpStatus.INTERNAL_SERVER_ERROR,
-  //   description: 'Unexpected error while retrieving tokens',
-  //   content: {
-  //     'application/json': {
-  //       example: {
-  //         statusCode: 500,
-  //         message: 'Failed to retrieve tokens',
-  //         error: 'Internal Server Error',
-  //       },
-  //     },
-  //   },
-  // })
-  // @Get(':id')
-  // getOrderById(@Param('id') id: number) {
-  //   return this.ordersService.getOrder(id);
-  // }
+  @Get(':id/status')
+  getOrderStatusHistory(@Param('id') id: number) {
+    return this.ordersService.getOrderStatusHistory(id);
+  }
+
+  @Get(':id')
+  getOrderById(@Param('id') id: number) {
+    return this.ordersService.getOrder(id);
+  }
 }

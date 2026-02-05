@@ -3,18 +3,15 @@ import { ConfigService } from '@nestjs/config';
 import * as crc32 from 'buffer-crc32';
 import { readFile, writeFile } from 'fs/promises';
 import { createVerify } from 'crypto';
-// import { GpayGateway } from '@/core/payment-gateway/impl/gpay.gateway';
 import { OrderStatus } from '@/common/enums/order.enum';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrdersService } from '@/apis/orders/orders.service';
-// import { GpayStatus } from '@/common/enums/payment-config.enum';
 
 @Injectable()
 export class WebhookService {
   private readonly logger = new Logger(WebhookService.name);
   private readonly paypalWebhookId: string;
   constructor(
-    // private readonly gpayGateway: GpayGateway,
     private readonly databaseService: PrismaService,
     private readonly configService: ConfigService,
     private readonly orderService: OrdersService,
@@ -22,96 +19,6 @@ export class WebhookService {
     this.paypalWebhookId =
       this.configService.getOrThrow<string>('PAYPAL_WEBHOOK_ID');
   }
-
-  // async handleGpayWebhook(body: {
-  //   merchant_order_id: string;
-  //   gpay_trans_id: string;
-  //   gpay_bill_id: string;
-  //   status: string;
-  //   embed_data: string;
-  //   user_payment_method: string;
-  //   signature: string;
-  // }): Promise<any> {
-  //   const {
-  //     merchant_order_id,
-  //     gpay_trans_id,
-  //     gpay_bill_id,
-  //     status: gpayStatus,
-  //     embed_data,
-  //     user_payment_method,
-  //     signature,
-  //   } = body;
-  //   const signData = `merchant_order_id=${merchant_order_id}&gpay_trans_id=${gpay_trans_id}&gpay_bill_id=${gpay_bill_id}&status=${gpayStatus}&embed_data=${embed_data}&user_payment_method=${user_payment_method}`;
-  //   const isVerified = this.gpayGateway.verifySignature(signData, signature);
-
-  //   if (!isVerified) {
-  //     throw new BadRequestException('Signature verification failed');
-  //   }
-
-  //   const filter: any = {
-  //     requestId: merchant_order_id,
-  //     paymentId: gpay_bill_id,
-  //     OR: [
-  //       {
-  //         status: OrderStatus.ORDER_PENDING_PAYMENT,
-  //       },
-  //       {
-  //         status: OrderStatus.ORDER_VERIFYING_PAYMENT,
-  //       },
-  //     ],
-  //   };
-
-  //   try {
-  //     const order = await this.databaseService.order.findFirstOrThrow({
-  //       where: filter,
-  //     });
-  //     if (gpayStatus === (GpayStatus.ORDER_SUCCESS as string)) {
-  //       await this.databaseService.order.update({
-  //         where: { id: order.id },
-  //         data: {
-  //           status: OrderStatus.ORDER_PAYMENT_SUCCESS,
-  //           gpayTransId: gpay_trans_id,
-  //         },
-  //       });
-  //     } else if (gpayStatus === (GpayStatus.ORDER_FAILED as string)) {
-  //       await this.databaseService.order.update({
-  //         where: { id: order.id },
-  //         data: {
-  //           status: OrderStatus.ORDER_FAILED_PAYMENT,
-  //           gpayTransId: gpay_trans_id,
-  //         },
-  //       });
-  //     } else if (gpayStatus === (GpayStatus.ORDER_CANCEL as string)) {
-  //       await this.databaseService.order.update({
-  //         where: { id: order.id },
-  //         data: {
-  //           status: OrderStatus.ORDER_CANCEL_PAYMENT,
-  //           gpayTransId: gpay_trans_id,
-  //         },
-  //       });
-  //     } else if (gpayStatus === (GpayStatus.ORDER_VERIFYING as string)) {
-  //       await this.databaseService.order.update({
-  //         where: { id: order.id },
-  //         data: {
-  //           status: OrderStatus.ORDER_VERIFYING_PAYMENT,
-  //           gpayTransId: gpay_trans_id,
-  //         },
-  //       });
-  //     } else {
-  //       this.logger.error(JSON.stringify(body));
-  //       throw new BadRequestException('Invalid status');
-  //     }
-  //     return { message: 'OK' };
-  //   } catch (error: any) {
-  //     this.logger.error(JSON.stringify(error));
-  //     if (error.code === 'P2025') {
-  //       throw new BadRequestException({
-  //         message: `Not found ${merchant_order_id}`,
-  //       });
-  //     }
-  //     throw error;
-  //   }
-  // }
 
   async downloadAndCachePaypalCert(url: string, cacheKey?: string) {
     const CACHE_DIR: string = '.';
@@ -161,6 +68,7 @@ export class WebhookService {
     }
     this.logger.debug(JSON.stringify(body));
     const capture = body.resource;
+    console.log('capture: ', capture);
     const orderId = capture.invoice_id;
     const where: any = {
       requestId: orderId,
@@ -178,27 +86,38 @@ export class WebhookService {
       this.logger.debug(`Order not found or already processed: ${orderId}`);
       return { message: 'OK' };
     }
-    console.log('body.event_type: ', body.event_type);
     if (body.event_type === 'PAYMENT.CAPTURE.COMPLETED') {
-      await this.databaseService.order.update({
-        where: { ...where, id: order.id },
-        data: {
-          status: OrderStatus.ORDER_PAYMENT_SUCCESS,
-        },
-      });
-      await this.orderService.confirmAndDeliverOrder(order.code);
+      await Promise.all([
+        this.databaseService.order.update({
+          where: { id: order.id },
+          data: {
+            providerTransactionId: capture.id,
+          },
+        }),
+        this.orderService.transitionOrderStatus({
+          orderId: order.id,
+          toStatus: OrderStatus.ORDER_PAYMENT_SUCCESS,
+          fromStatus: order.status as OrderStatus,
+          source: 'PAYPAL_WEBHOOK',
+          note: `Paypal Capture ID: ${capture.id}`,
+        }),
+      ]);
+
+      await this.orderService.confirmAndDeliverOrder(order.id);
       return { message: 'OK' };
     }
     if (
       body.event_type === 'PAYMENT.CAPTURE.DENIED' ||
       body.event_type === 'PAYMENT.CAPTURE.DECLINED'
     ) {
-      await this.databaseService.order.update({
-        where: { ...where, id: order.id },
-        data: {
-          status: OrderStatus.ORDER_FAILED_PAYMENT,
-        },
+      await this.orderService.transitionOrderStatus({
+        orderId: order.id,
+        toStatus: OrderStatus.ORDER_FAILED_PAYMENT,
+        fromStatus: order.status as OrderStatus,
+        source: 'PAYPAL_WEBHOOK',
+        note: `Paypal Capture ID: ${capture.id}`,
       });
+
       return { message: 'OK' };
     }
     return { message: 'OK' };
