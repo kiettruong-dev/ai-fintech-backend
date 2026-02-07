@@ -165,7 +165,7 @@ export class PaypalGateway implements PaymentGatewayInterface {
           description: data.description,
           amount: {
             currency_code: this.currency.USD,
-            value: data.amount.toString(),
+            value: data.amount.toFixed(2),
           },
         },
       ],

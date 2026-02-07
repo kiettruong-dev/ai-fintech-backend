@@ -1043,7 +1043,6 @@ export class OrdersService {
           typeof fromStatus !== 'undefined'
             ? fromStatus
             : (order.status ?? null);
-        console.log('fromStatusValue: ', fromStatusValue);
         if (fromStatusValue === toStatus) {
           return;
         }
@@ -1079,7 +1078,7 @@ export class OrdersService {
     try {
       const history = await this.databaseService.orderStatusHistory.findMany({
         where: { orderId },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: 'asc' },
       });
       return history;
     } catch (error) {
