@@ -24,6 +24,7 @@ import {
   PaymentSuccessResponse,
 } from './dto/order.response';
 import { GetCustomerOrdersDto } from './dto/get-customer-order.dto';
+import { CreatePaypalRefundDto } from './dto/create-paypal-refund.dto';
 import { CustomerService } from '../customer/customer.service';
 import { AppResponse } from '@/common/app-response';
 import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
@@ -168,5 +169,13 @@ export class OrdersController {
   @Get(':id')
   getOrderById(@Param('id') id: number) {
     return this.ordersService.getOrder(id);
+  }
+
+  @Post('refund')
+  createPaypalRefund(
+    @Body() createRefundDto: CreatePaypalRefundDto,
+    @User() userInfo: UserDecoratorType,
+  ) {
+    return this.ordersService.createRefundPaypal(createRefundDto, userInfo);
   }
 }

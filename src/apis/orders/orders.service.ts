@@ -11,6 +11,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { PaymentSuccessDto } from './dto/payment-success.dto';
 import { PaymentSuccessResponse } from './dto/order.response';
 import { FilterOrderDto } from './dto/filter-order.dto';
+import { CreatePaypalRefundDto } from './dto/create-paypal-refund.dto';
 import {
   GetCustomerOrderResponseDto,
   GetCustomerOrdersDto,
@@ -36,6 +37,12 @@ import { APP_ERRORS } from '@/common/constants/error-code.constant';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CUSTOMER_STATUS } from '@/common/enums/user.enum';
 import { SESService } from '@/core/mailer/ses.service';
+import {
+  PayPalRefundStatus,
+  RefundMethod,
+  RefundStatus,
+} from '@/common/enums/refund.enum';
+import { CreatePayPalRefundRequest } from '@/common/types/payment.type';
 
 const getCurrency: Record<PaymentMethod, Currency> = {
   [PaymentMethod.PAYPAL_CHECKOUT]: Currency.USD,
@@ -67,6 +74,21 @@ type QrCode = {
 const padZero = (num: number | string, length: number = 2) =>
   num.toString().padStart(length, '0');
 
+const paypalRefundStatusMap = {
+  [PayPalRefundStatus.COMPLETED as string]: RefundStatus.ORDER_SUCCESS,
+  [PayPalRefundStatus.FAILED as string]: RefundStatus.ORDER_FAILED,
+  [PayPalRefundStatus.PENDING as string]: RefundStatus.ORDER_PENDING,
+  [PayPalRefundStatus.CANCELLED as string]: RefundStatus.ORDER_CANCEL,
+};
+const refundOrderMap = {
+  [RefundStatus.ORDER_SUCCESS as string]: OrderStatus.ORDER_REFUND_SUCCESS,
+  [RefundStatus.ORDER_FAILED as string]: OrderStatus.ORDER_REFUND_FAILED,
+  [RefundStatus.ORDER_PROCESSING as string]:
+    OrderStatus.ORDER_REFUND_PROCESSING,
+  [RefundStatus.ORDER_PENDING as string]: OrderStatus.ORDER_REFUND_PENDING,
+  [RefundStatus.ORDER_VERIFYING as string]: OrderStatus.ORDER_REFUND_VERIFYING,
+  [RefundStatus.ORDER_CANCEL as string]: OrderStatus.ORDER_REFUND_CANCEL,
+};
 @Injectable()
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
@@ -428,12 +450,7 @@ export class OrdersService {
           orderId: order.requestId,
         }),
       ]);
-      // await this.databaseService.order.update({
-      //   where: { id: order.id },
-      //   data: {
-      //     status: OrderStatus.ORDER_DELIVERED,
-      //   },
-      // });
+
       await this.transitionOrderStatus({
         orderId: order.id,
         toStatus: OrderStatus.ORDER_DELIVERED,
@@ -444,12 +461,6 @@ export class OrdersService {
 
       return responseData;
     } catch (error) {
-      // await this.databaseService.order.update({
-      //   where: { id: order.id },
-      //   data: {
-      //     status: OrderStatus.ORDER_DELIVERED_FAILED,
-      //   },
-      // });
       await this.transitionOrderStatus({
         orderId: order.id,
         toStatus: OrderStatus.ORDER_DELIVERED_FAILED,
@@ -517,12 +528,6 @@ export class OrdersService {
     } catch (error) {
       this.logger.error(`[FULFILLMENT] Buy eSIM failed`, error);
 
-      // await this.databaseService.order.update({
-      //   where: { id: order.id },
-      //   data: {
-      //     status: OrderStatus.ORDER_BUY_ESIM_FAILED,
-      //   },
-      // });
       await this.transitionOrderStatus({
         orderId: order.id,
         toStatus: OrderStatus.ORDER_BUY_ESIM_FAILED,
@@ -704,10 +709,7 @@ export class OrdersService {
           this.logger.debug(
             `Order ${order.code} is approved but not captured, trying to capture`,
           );
-          // await this.databaseService.order.update({
-          //   where: { id: order.id },
-          //   data: { status: OrderStatus.ORDER_VERIFYING_PAYMENT },
-          // });
+
           await this.transitionOrderStatus({
             orderId: order.id,
             toStatus: OrderStatus.ORDER_VERIFYING_PAYMENT,
@@ -722,11 +724,6 @@ export class OrdersService {
             });
 
             if (capture.status === PaypalStatus.COMPLETED) {
-              // await this.databaseService.order.update({
-              //   where: { id: order.id },
-              //   data: { status: OrderStatus.ORDER_PAYMENT_SUCCESS },
-              // });
-
               await Promise.all([
                 this.transitionOrderStatus({
                   orderId: order.id,
@@ -1088,6 +1085,142 @@ export class OrdersService {
       return history;
     } catch (error) {
       throw error;
+    }
+  }
+
+  async createRefundPaypal(
+    createRefundDto: CreatePaypalRefundDto,
+    userInfo: UserDecoratorType,
+  ) {
+    try {
+      const { orderCode, reason } = createRefundDto;
+      const { id: userId } = userInfo;
+      if (!userId) {
+        throw new BadRequestException('You are not allowed to create refund');
+      }
+
+      // Tìm order theo orderId và không tồn tại trong refund hoặc tồn tại trong refund nhưng transferStatus khác ORDER_SUCCESS
+      const order = await this.databaseService.order.findFirstOrThrow({
+        where: {
+          code: orderCode,
+          status: OrderStatus.ORDER_BUY_ESIM_FAILED,
+          NOT: {
+            refund: {
+              some: {
+                transferStatus: RefundStatus.ORDER_SUCCESS,
+              },
+            },
+          },
+        },
+        include: {
+          paymentConfig: true,
+        },
+      });
+      const paypalRefundData: CreatePayPalRefundRequest = {
+        amount: {
+          currency_code: order.currency,
+          value: order.totalAmount.toString(),
+        },
+        note_to_payer: reason || `Refund for order ${order.requestId}`,
+        invoice_id: order.requestId,
+        capture_id: order.providerTransactionId,
+      };
+      const refund = await this.databaseService.refund.create({
+        data: {
+          code: generateCode('RFND'),
+          order: {
+            connect: { id: order.id },
+          },
+          amount: order.totalAmount,
+          currency: order.currency,
+          user: {
+            connect: { id: userId },
+          },
+          paymentConfig: {
+            connect: { id: order.paymentConfig.id },
+          },
+          message: paypalRefundData.note_to_payer,
+          refundMethod: RefundMethod.PAYPAL_REFUND,
+          reason: reason,
+          transferStatus: RefundStatus.ORDER_PENDING,
+        },
+      });
+
+      console.time('paypalRefund');
+      const { data: paypalData } =
+        await this.paypalGateway.createRefund(paypalRefundData);
+      console.timeEnd('paypalRefund');
+      const updatedData: any = {
+        paypalOrderId: paypalData.id,
+        transferStatus:
+          paypalRefundStatusMap[paypalData.status as PayPalRefundStatus],
+        transferCreatedTime: paypalData.create_time,
+        transferStatusUpdatedTime: paypalData.update_time,
+        transferStatusUpdatedBy: userId,
+      };
+      if (paypalData?.acquirer_reference_number) {
+        updatedData.transferId = paypalData.acquirer_reference_number;
+      }
+      console.time('updateRefundAndOrder');
+      await this.databaseService.$transaction(async (session) => {
+        await Promise.all([
+          session.refund.update({
+            where: { id: refund.id },
+            data: updatedData,
+          }),
+          session.order.update({
+            where: { id: order.id },
+            data: {
+              status:
+                refundOrderMap[updatedData.transferStatus as RefundStatus],
+            },
+          }),
+        ]);
+        this.logger.debug(JSON.stringify(paypalData));
+      });
+      console.timeEnd('updateRefundAndOrder');
+      console.time('transitionOrderStatus');
+      await this.transitionOrderStatus({
+        orderId: order.id,
+        toStatus: refundOrderMap[updatedData.transferStatus as RefundStatus],
+        fromStatus: order.status as OrderStatus,
+        source: 'CREATE_REFUND_PAYPAL',
+        note: `Order refunded with status ${updatedData.transferStatus}`,
+      });
+      console.timeEnd('transitionOrderStatus');
+      return {
+        orderCode: order.code,
+        message: `Refund created successfully`,
+      };
+    } catch (e: any) {
+      this.logger.error(e);
+      if (e.code === 'P2025') {
+        throw new NotFoundException('Order not found or already refunded');
+      }
+      await Promise.all([
+        this.databaseService.refund.updateMany({
+          where: {
+            order: {
+              code: createRefundDto.orderCode,
+            },
+            transferStatus: RefundStatus.ORDER_PENDING,
+          },
+          data: {
+            transferStatus: RefundStatus.ORDER_FAILED,
+            transferStatusUpdatedTime: new Date().toISOString(),
+            message: `Refund failed: ${e.message || 'Unknown error'}`,
+          },
+        }),
+        this.databaseService.order.updateMany({
+          where: {
+            code: createRefundDto.orderCode,
+          },
+          data: {
+            status: OrderStatus.ORDER_REFUND_FAILED,
+          },
+        }),
+      ]);
+      throw new BadRequestException('Failed to create refund');
     }
   }
 }
