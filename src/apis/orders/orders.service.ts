@@ -1005,6 +1005,11 @@ export class OrdersService {
               phone: true,
               address: true,
               country: true,
+              user: {
+                select: {
+                  email: true,
+                },
+              },
             },
           },
           orderItems: true,
