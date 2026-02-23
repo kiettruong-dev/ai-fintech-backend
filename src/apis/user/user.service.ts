@@ -8,16 +8,13 @@ import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto';
 import { VerifyRegisterDto } from './dto/verify-register.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ProfileDto } from './dto/profile.dto';
 import { SetPasswordDto } from './dto/set-password.dto';
 import { OtpService } from '../otp/otp.service';
 import { SessionService } from '../auth/session/session.service';
 import { PrismaService } from '@/prisma/prisma.service';
 import { UserDecoratorType } from '@/common/decorators/user.decorator';
-import {
-  AUTH_METHOD,
-  CUSTOMER_STATUS,
-  USER_STATUS,
-} from '@/common/enums/user.enum';
+import { CUSTOMER_STATUS, USER_STATUS } from '@/common/enums/user.enum';
 import { APP_ERRORS } from '@/common/constants/error-code.constant';
 import { generateCode } from '@/utils/helpers';
 import { ROLE } from '@/common/enums/role.enum';
@@ -195,6 +192,7 @@ export class UserService {
       const user = await this.prismaService.user.findUniqueOrThrow({
         where: { id },
         include: {
+          Customers: true,
           role: {
             select: { code: true },
           },
@@ -203,12 +201,7 @@ export class UserService {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { password, role, ...userProfile } = user;
       return {
-        ...userProfile,
-        role: role.code,
-        isSetPassword:
-          user.password === null && user.method === AUTH_METHOD.GOOGLE
-            ? true
-            : false,
+        ...new ProfileDto(user),
         message: 'User profile retrieved successfully',
       };
     } catch (error: any) {
