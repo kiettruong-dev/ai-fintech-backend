@@ -1388,7 +1388,7 @@ export const RefundScalarFieldEnum = {
   transferStatus: 'transferStatus',
   message: 'message',
   transferId: 'transferId',
-  paypalOrderId: 'paypalOrderId',
+  providerTransactionId: 'providerTransactionId',
   transferCreatedTime: 'transferCreatedTime',
   transferStatusUpdatedTime: 'transferStatusUpdatedTime',
   transferStatusUpdatedBy: 'transferStatusUpdatedBy',

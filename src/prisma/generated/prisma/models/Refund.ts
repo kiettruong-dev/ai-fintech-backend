@@ -52,7 +52,7 @@ export type RefundMinAggregateOutputType = {
   transferStatus: string | null
   message: string | null
   transferId: string | null
-  paypalOrderId: string | null
+  providerTransactionId: string | null
   transferCreatedTime: Date | null
   transferStatusUpdatedTime: Date | null
   transferStatusUpdatedBy: string | null
@@ -77,7 +77,7 @@ export type RefundMaxAggregateOutputType = {
   transferStatus: string | null
   message: string | null
   transferId: string | null
-  paypalOrderId: string | null
+  providerTransactionId: string | null
   transferCreatedTime: Date | null
   transferStatusUpdatedTime: Date | null
   transferStatusUpdatedBy: string | null
@@ -102,7 +102,7 @@ export type RefundCountAggregateOutputType = {
   transferStatus: number
   message: number
   transferId: number
-  paypalOrderId: number
+  providerTransactionId: number
   transferCreatedTime: number
   transferStatusUpdatedTime: number
   transferStatusUpdatedBy: number
@@ -140,7 +140,7 @@ export type RefundMinAggregateInputType = {
   transferStatus?: true
   message?: true
   transferId?: true
-  paypalOrderId?: true
+  providerTransactionId?: true
   transferCreatedTime?: true
   transferStatusUpdatedTime?: true
   transferStatusUpdatedBy?: true
@@ -165,7 +165,7 @@ export type RefundMaxAggregateInputType = {
   transferStatus?: true
   message?: true
   transferId?: true
-  paypalOrderId?: true
+  providerTransactionId?: true
   transferCreatedTime?: true
   transferStatusUpdatedTime?: true
   transferStatusUpdatedBy?: true
@@ -190,7 +190,7 @@ export type RefundCountAggregateInputType = {
   transferStatus?: true
   message?: true
   transferId?: true
-  paypalOrderId?: true
+  providerTransactionId?: true
   transferCreatedTime?: true
   transferStatusUpdatedTime?: true
   transferStatusUpdatedBy?: true
@@ -303,7 +303,7 @@ export type RefundGroupByOutputType = {
   transferStatus: string
   message: string | null
   transferId: string | null
-  paypalOrderId: string | null
+  providerTransactionId: string | null
   transferCreatedTime: Date | null
   transferStatusUpdatedTime: Date | null
   transferStatusUpdatedBy: string | null
@@ -352,7 +352,7 @@ export type RefundWhereInput = {
   transferStatus?: Prisma.StringFilter<"Refund"> | string
   message?: Prisma.StringNullableFilter<"Refund"> | string | null
   transferId?: Prisma.StringNullableFilter<"Refund"> | string | null
-  paypalOrderId?: Prisma.StringNullableFilter<"Refund"> | string | null
+  providerTransactionId?: Prisma.StringNullableFilter<"Refund"> | string | null
   transferCreatedTime?: Prisma.DateTimeNullableFilter<"Refund"> | Date | string | null
   transferStatusUpdatedTime?: Prisma.DateTimeNullableFilter<"Refund"> | Date | string | null
   transferStatusUpdatedBy?: Prisma.StringNullableFilter<"Refund"> | string | null
@@ -381,7 +381,7 @@ export type RefundOrderByWithRelationInput = {
   transferStatus?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   transferId?: Prisma.SortOrderInput | Prisma.SortOrder
-  paypalOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   transferCreatedTime?: Prisma.SortOrderInput | Prisma.SortOrder
   transferStatusUpdatedTime?: Prisma.SortOrderInput | Prisma.SortOrder
   transferStatusUpdatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -413,7 +413,7 @@ export type RefundWhereUniqueInput = Prisma.AtLeast<{
   transferStatus?: Prisma.StringFilter<"Refund"> | string
   message?: Prisma.StringNullableFilter<"Refund"> | string | null
   transferId?: Prisma.StringNullableFilter<"Refund"> | string | null
-  paypalOrderId?: Prisma.StringNullableFilter<"Refund"> | string | null
+  providerTransactionId?: Prisma.StringNullableFilter<"Refund"> | string | null
   transferCreatedTime?: Prisma.DateTimeNullableFilter<"Refund"> | Date | string | null
   transferStatusUpdatedTime?: Prisma.DateTimeNullableFilter<"Refund"> | Date | string | null
   transferStatusUpdatedBy?: Prisma.StringNullableFilter<"Refund"> | string | null
@@ -442,7 +442,7 @@ export type RefundOrderByWithAggregationInput = {
   transferStatus?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   transferId?: Prisma.SortOrderInput | Prisma.SortOrder
-  paypalOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   transferCreatedTime?: Prisma.SortOrderInput | Prisma.SortOrder
   transferStatusUpdatedTime?: Prisma.SortOrderInput | Prisma.SortOrder
   transferStatusUpdatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -476,7 +476,7 @@ export type RefundScalarWhereWithAggregatesInput = {
   transferStatus?: Prisma.StringWithAggregatesFilter<"Refund"> | string
   message?: Prisma.StringNullableWithAggregatesFilter<"Refund"> | string | null
   transferId?: Prisma.StringNullableWithAggregatesFilter<"Refund"> | string | null
-  paypalOrderId?: Prisma.StringNullableWithAggregatesFilter<"Refund"> | string | null
+  providerTransactionId?: Prisma.StringNullableWithAggregatesFilter<"Refund"> | string | null
   transferCreatedTime?: Prisma.DateTimeNullableWithAggregatesFilter<"Refund"> | Date | string | null
   transferStatusUpdatedTime?: Prisma.DateTimeNullableWithAggregatesFilter<"Refund"> | Date | string | null
   transferStatusUpdatedBy?: Prisma.StringNullableWithAggregatesFilter<"Refund"> | string | null
@@ -499,7 +499,7 @@ export type RefundCreateInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -528,7 +528,7 @@ export type RefundUncheckedCreateInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -551,7 +551,7 @@ export type RefundUpdateInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -580,7 +580,7 @@ export type RefundUncheckedUpdateInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -606,7 +606,7 @@ export type RefundCreateManyInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -629,7 +629,7 @@ export type RefundUpdateManyMutationInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -655,7 +655,7 @@ export type RefundUncheckedUpdateManyInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -691,7 +691,7 @@ export type RefundCountOrderByAggregateInput = {
   transferStatus?: Prisma.SortOrder
   message?: Prisma.SortOrder
   transferId?: Prisma.SortOrder
-  paypalOrderId?: Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrder
   transferCreatedTime?: Prisma.SortOrder
   transferStatusUpdatedTime?: Prisma.SortOrder
   transferStatusUpdatedBy?: Prisma.SortOrder
@@ -722,7 +722,7 @@ export type RefundMaxOrderByAggregateInput = {
   transferStatus?: Prisma.SortOrder
   message?: Prisma.SortOrder
   transferId?: Prisma.SortOrder
-  paypalOrderId?: Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrder
   transferCreatedTime?: Prisma.SortOrder
   transferStatusUpdatedTime?: Prisma.SortOrder
   transferStatusUpdatedBy?: Prisma.SortOrder
@@ -747,7 +747,7 @@ export type RefundMinOrderByAggregateInput = {
   transferStatus?: Prisma.SortOrder
   message?: Prisma.SortOrder
   transferId?: Prisma.SortOrder
-  paypalOrderId?: Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrder
   transferCreatedTime?: Prisma.SortOrder
   transferStatusUpdatedTime?: Prisma.SortOrder
   transferStatusUpdatedBy?: Prisma.SortOrder
@@ -900,7 +900,7 @@ export type RefundCreateWithoutUserInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -927,7 +927,7 @@ export type RefundUncheckedCreateWithoutUserInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -982,7 +982,7 @@ export type RefundScalarWhereInput = {
   transferStatus?: Prisma.StringFilter<"Refund"> | string
   message?: Prisma.StringNullableFilter<"Refund"> | string | null
   transferId?: Prisma.StringNullableFilter<"Refund"> | string | null
-  paypalOrderId?: Prisma.StringNullableFilter<"Refund"> | string | null
+  providerTransactionId?: Prisma.StringNullableFilter<"Refund"> | string | null
   transferCreatedTime?: Prisma.DateTimeNullableFilter<"Refund"> | Date | string | null
   transferStatusUpdatedTime?: Prisma.DateTimeNullableFilter<"Refund"> | Date | string | null
   transferStatusUpdatedBy?: Prisma.StringNullableFilter<"Refund"> | string | null
@@ -1005,7 +1005,7 @@ export type RefundCreateWithoutPaymentConfigInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -1032,7 +1032,7 @@ export type RefundUncheckedCreateWithoutPaymentConfigInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -1081,7 +1081,7 @@ export type RefundCreateWithoutOrderInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -1108,7 +1108,7 @@ export type RefundUncheckedCreateWithoutOrderInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -1159,7 +1159,7 @@ export type RefundCreateManyUserInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -1182,7 +1182,7 @@ export type RefundUpdateWithoutUserInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1209,7 +1209,7 @@ export type RefundUncheckedUpdateWithoutUserInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1234,7 +1234,7 @@ export type RefundUncheckedUpdateManyWithoutUserInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1259,7 +1259,7 @@ export type RefundCreateManyPaymentConfigInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -1282,7 +1282,7 @@ export type RefundUpdateWithoutPaymentConfigInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1309,7 +1309,7 @@ export type RefundUncheckedUpdateWithoutPaymentConfigInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1334,7 +1334,7 @@ export type RefundUncheckedUpdateManyWithoutPaymentConfigInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1359,7 +1359,7 @@ export type RefundCreateManyOrderInput = {
   transferStatus?: string
   message?: string | null
   transferId?: string | null
-  paypalOrderId?: string | null
+  providerTransactionId?: string | null
   transferCreatedTime?: Date | string | null
   transferStatusUpdatedTime?: Date | string | null
   transferStatusUpdatedBy?: string | null
@@ -1382,7 +1382,7 @@ export type RefundUpdateWithoutOrderInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1409,7 +1409,7 @@ export type RefundUncheckedUpdateWithoutOrderInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1434,7 +1434,7 @@ export type RefundUncheckedUpdateManyWithoutOrderInput = {
   transferStatus?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paypalOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transferCreatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transferStatusUpdatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1462,7 +1462,7 @@ export type RefundSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   transferStatus?: boolean
   message?: boolean
   transferId?: boolean
-  paypalOrderId?: boolean
+  providerTransactionId?: boolean
   transferCreatedTime?: boolean
   transferStatusUpdatedTime?: boolean
   transferStatusUpdatedBy?: boolean
@@ -1491,7 +1491,7 @@ export type RefundSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   transferStatus?: boolean
   message?: boolean
   transferId?: boolean
-  paypalOrderId?: boolean
+  providerTransactionId?: boolean
   transferCreatedTime?: boolean
   transferStatusUpdatedTime?: boolean
   transferStatusUpdatedBy?: boolean
@@ -1520,7 +1520,7 @@ export type RefundSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   transferStatus?: boolean
   message?: boolean
   transferId?: boolean
-  paypalOrderId?: boolean
+  providerTransactionId?: boolean
   transferCreatedTime?: boolean
   transferStatusUpdatedTime?: boolean
   transferStatusUpdatedBy?: boolean
@@ -1549,7 +1549,7 @@ export type RefundSelectScalar = {
   transferStatus?: boolean
   message?: boolean
   transferId?: boolean
-  paypalOrderId?: boolean
+  providerTransactionId?: boolean
   transferCreatedTime?: boolean
   transferStatusUpdatedTime?: boolean
   transferStatusUpdatedBy?: boolean
@@ -1559,7 +1559,7 @@ export type RefundSelectScalar = {
   metadata?: boolean
 }
 
-export type RefundOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "orderId" | "amount" | "currency" | "refunder" | "paymentMethod" | "refundMethod" | "accountNumber" | "type" | "fullName" | "bankCode" | "transferStatus" | "message" | "transferId" | "paypalOrderId" | "transferCreatedTime" | "transferStatusUpdatedTime" | "transferStatusUpdatedBy" | "createdAt" | "updatedAt" | "reason" | "metadata", ExtArgs["result"]["refund"]>
+export type RefundOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "orderId" | "amount" | "currency" | "refunder" | "paymentMethod" | "refundMethod" | "accountNumber" | "type" | "fullName" | "bankCode" | "transferStatus" | "message" | "transferId" | "providerTransactionId" | "transferCreatedTime" | "transferStatusUpdatedTime" | "transferStatusUpdatedBy" | "createdAt" | "updatedAt" | "reason" | "metadata", ExtArgs["result"]["refund"]>
 export type RefundInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1599,7 +1599,7 @@ export type $RefundPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     transferStatus: string
     message: string | null
     transferId: string | null
-    paypalOrderId: string | null
+    providerTransactionId: string | null
     transferCreatedTime: Date | null
     transferStatusUpdatedTime: Date | null
     transferStatusUpdatedBy: string | null
@@ -2048,7 +2048,7 @@ export interface RefundFieldRefs {
   readonly transferStatus: Prisma.FieldRef<"Refund", 'String'>
   readonly message: Prisma.FieldRef<"Refund", 'String'>
   readonly transferId: Prisma.FieldRef<"Refund", 'String'>
-  readonly paypalOrderId: Prisma.FieldRef<"Refund", 'String'>
+  readonly providerTransactionId: Prisma.FieldRef<"Refund", 'String'>
   readonly transferCreatedTime: Prisma.FieldRef<"Refund", 'DateTime'>
   readonly transferStatusUpdatedTime: Prisma.FieldRef<"Refund", 'DateTime'>
   readonly transferStatusUpdatedBy: Prisma.FieldRef<"Refund", 'String'>

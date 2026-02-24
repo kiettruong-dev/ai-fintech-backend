@@ -13,9 +13,7 @@ export enum RefundAccountType {
 }
 
 export enum RefundMethod {
-  GPAY_WALLET_TO_BANK = 'GPAY_WALLET_TO_BANK',
   PAYPAL_REFUND = 'PAYPAL_REFUND',
-  CRYPTO_REFUND = 'CRYPTO_REFUND',
 }
 
 export enum PayPalRefundStatus {

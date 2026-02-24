@@ -4,7 +4,6 @@ import { Throttle } from '@nestjs/throttler';
 import { EsimService } from './esim.service';
 import { GetEsimDto } from './dto/get-esim.dto';
 import { GetNetworkDto } from './dto/get-network.dto';
-import { AppResponse, AppResponseWithPagination } from '@/common/app-response';
 import { Public } from '@/common/decorators/public.decorator';
 
 @ApiTags('Esims')

@@ -68,13 +68,13 @@ export class UserService {
           },
         });
         if (existingUser) {
-          if (existingUser.status !== USER_STATUS.PENDING) {
+          if (existingUser.status !== USER_STATUS.PENDING.toString()) {
             throw new ConflictException({
               code: APP_ERRORS.USER.USER_ALREADY_EXISTS.code,
               message: APP_ERRORS.USER.USER_ALREADY_EXISTS.description,
             });
           }
-          if (existingUser.status === USER_STATUS.PENDING) {
+          if (existingUser.status === USER_STATUS.PENDING.toString()) {
             if (password) {
               existingUser.password = await bcrypt.hash(password, 10);
             }

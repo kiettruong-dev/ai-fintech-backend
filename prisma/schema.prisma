@@ -155,15 +155,15 @@ model Refund {
   user                      User           @relation(fields: [refunder], references: [id])
   paymentMethod             String?
   paymentConfig             PaymentConfig? @relation(fields: [paymentMethod], references: [id])
-  refundMethod              String         @default("GPAY_WALLET_TO_BANK")
+  refundMethod              String         @default("PAYPAL_REFUND")
   accountNumber             String?
   type                      String?
   fullName                  String?
   bankCode                  String?
-  transferStatus            String         @default("CREATED")
+  transferStatus            String         @default("ORDER_PENDING")
   message                   String?
   transferId                String?
-  paypalOrderId             String?
+  providerTransactionId     String?
   transferCreatedTime       DateTime?
   transferStatusUpdatedTime DateTime?
   transferStatusUpdatedBy   String?

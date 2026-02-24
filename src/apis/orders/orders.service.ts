@@ -12,6 +12,7 @@ import { PaymentSuccessDto } from './dto/payment-success.dto';
 import { PaymentSuccessResponse } from './dto/order.response';
 import { FilterOrderDto } from './dto/filter-order.dto';
 import { CreatePaypalRefundDto } from './dto/create-paypal-refund.dto';
+import { GetRefundDto, RefundsResponseDto } from './dto/get-refund.dto';
 import {
   GetCustomerOrderResponseDto,
   GetCustomerOrdersDto,
@@ -43,6 +44,7 @@ import {
   RefundStatus,
 } from '@/common/enums/refund.enum';
 import { CreatePayPalRefundRequest } from '@/common/types/payment.type';
+import { Prisma } from '@/prisma/generated/prisma/client';
 
 const getCurrency: Record<PaymentMethod, Currency> = {
   [PaymentMethod.PAYPAL_CHECKOUT]: Currency.USD,
@@ -1146,12 +1148,10 @@ export class OrdersService {
         },
       });
 
-      console.time('paypalRefund');
       const { data: paypalData } =
         await this.paypalGateway.createRefund(paypalRefundData);
-      console.timeEnd('paypalRefund');
       const updatedData: any = {
-        paypalOrderId: paypalData.id,
+        providerTransactionId: paypalData.id,
         transferStatus:
           paypalRefundStatusMap[paypalData.status as PayPalRefundStatus],
         transferCreatedTime: paypalData.create_time,
@@ -1161,7 +1161,6 @@ export class OrdersService {
       if (paypalData?.acquirer_reference_number) {
         updatedData.transferId = paypalData.acquirer_reference_number;
       }
-      console.time('updateRefundAndOrder');
       await this.databaseService.$transaction(async (session) => {
         await Promise.all([
           session.refund.update({
@@ -1178,8 +1177,6 @@ export class OrdersService {
         ]);
         this.logger.debug(JSON.stringify(paypalData));
       });
-      console.timeEnd('updateRefundAndOrder');
-      console.time('transitionOrderStatus');
       await this.transitionOrderStatus({
         orderId: order.id,
         toStatus: refundOrderMap[updatedData.transferStatus as RefundStatus],
@@ -1187,7 +1184,6 @@ export class OrdersService {
         source: 'CREATE_REFUND_PAYPAL',
         note: `Order refunded with status ${updatedData.transferStatus}`,
       });
-      console.timeEnd('transitionOrderStatus');
       return {
         orderCode: order.code,
         message: `Refund created successfully`,
@@ -1222,5 +1218,92 @@ export class OrdersService {
       ]);
       throw new BadRequestException('Failed to create refund');
     }
+  }
+
+  async getRefunds(query: GetRefundDto) {
+    const { page, pageSize, status, search, from, to } = query;
+    const where: Prisma.RefundWhereInput = {
+      transferStatus: {
+        in: status,
+        mode: 'insensitive',
+      },
+      OR: [
+        {
+          order: {
+            code: {
+              contains: search,
+              mode: 'insensitive',
+            },
+            customer: {
+              fullName: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          },
+        },
+        {
+          user: {
+            email: {
+              contains: search,
+              mode: 'insensitive',
+            },
+          },
+        },
+      ],
+    };
+    if (from || to) {
+      where.createdAt = {};
+      if (from) {
+        const fromDate = new Date(from);
+        fromDate.setHours(0, 0, 0, 0);
+        where.createdAt.gte = fromDate;
+      }
+      if (to) {
+        const toDate = new Date(to);
+        toDate.setHours(23, 59, 59, 999);
+        where.createdAt.lte = toDate;
+      }
+    }
+    const { skip, limit } = calculatePagination(page, pageSize);
+    const [refunds, total] = await Promise.all([
+      this.databaseService.refund.findMany({
+        where,
+        take: limit,
+        skip: skip,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              code: true,
+            },
+          },
+          order: {
+            select: {
+              code: true,
+              paymentId: true,
+              requestId: true,
+              customer: {
+                select: {
+                  id: true,
+                  fullName: true,
+                  code: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+      this.databaseService.refund.count({ where }),
+    ]);
+    return {
+      message: 'Refunds fetched successfully',
+      items: refunds.map((refund) => new RefundsResponseDto(refund)),
+      total,
+      page,
+      pageSize,
+    };
   }
 }

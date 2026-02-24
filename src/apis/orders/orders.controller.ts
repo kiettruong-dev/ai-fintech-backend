@@ -24,6 +24,7 @@ import {
   PaymentSuccessResponse,
 } from './dto/order.response';
 import { GetCustomerOrdersDto } from './dto/get-customer-order.dto';
+import { GetRefundDto } from './dto/get-refund.dto';
 import { CreatePaypalRefundDto } from './dto/create-paypal-refund.dto';
 import { CustomerService } from '../customer/customer.service';
 import { AppResponse } from '@/common/app-response';
@@ -159,6 +160,11 @@ export class OrdersController {
   ) {
     const { id } = await this.customerService.getCustomerByUserId(user.id);
     return this.ordersService.getCustomerOrders(id, query);
+  }
+
+  @Get('refunds')
+  getRefunds(@Query() query: GetRefundDto) {
+    return this.ordersService.getRefunds(query);
   }
 
   @Get(':id/status')

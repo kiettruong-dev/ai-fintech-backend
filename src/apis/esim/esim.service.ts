@@ -11,7 +11,6 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { GetEsimDto } from './dto/get-esim.dto';
 import { GetNetworkDto } from './dto/get-network.dto';
-import { AppResponse, AppResponseWithPagination } from '@/common/app-response';
 import {
   AssignmentResponse,
   OrderBodyRequest,
@@ -55,7 +54,7 @@ export class EsimService {
       page: pageQuery?.toString() || '1',
     };
     Object.entries(queryParams).forEach(([key, value]) => {
-      url.searchParams.append(key, value as string);
+      url.searchParams.append(key, value);
     });
     this.logger.debug(`Query Params: ${url}`);
     let bundles: any;
