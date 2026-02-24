@@ -1234,6 +1234,10 @@ export class OrdersService {
               contains: search,
               mode: 'insensitive',
             },
+          },
+        },
+        {
+          order: {
             customer: {
               fullName: {
                 contains: search,
@@ -1243,10 +1247,14 @@ export class OrdersService {
           },
         },
         {
-          user: {
-            email: {
-              contains: search,
-              mode: 'insensitive',
+          order: {
+            customer: {
+              user: {
+                email: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
+              },
             },
           },
         },
@@ -1290,6 +1298,13 @@ export class OrdersService {
                   id: true,
                   fullName: true,
                   code: true,
+                  user: {
+                    select: {
+                      id: true,
+                      email: true,
+                      code: true,
+                    },
+                  },
                 },
               },
             },
@@ -1298,6 +1313,7 @@ export class OrdersService {
       }),
       this.databaseService.refund.count({ where }),
     ]);
+
     return {
       message: 'Refunds fetched successfully',
       items: refunds.map((refund) => new RefundsResponseDto(refund)),
