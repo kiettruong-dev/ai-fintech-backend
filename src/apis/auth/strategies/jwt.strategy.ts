@@ -7,6 +7,8 @@ import { Request } from 'express';
 import { Cache } from 'cache-manager';
 import { RedisKey } from '@/common/enums/redis-key.enum';
 import { UserDecoratorType } from '@/common/decorators/user.decorator';
+import { UserService } from '@/apis/user/user.service';
+import { USER_STATUS } from '@/common/enums/user.enum';
 
 export interface JwtPayload {
   sub: string;
@@ -21,6 +23,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    private readonly userService: UserService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -40,6 +43,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         `${RedisKey.AUTH_SESSION}:${payload.sub}:${sessionId}`,
       );
       if (!isExpire) {
+        throw new UnauthorizedException('Invalid token or Session expired');
+      }
+      const user = await this.userService.findUserByEmail(payload.email);
+      if (!user || user.status !== USER_STATUS.ACTIVE.toString()) {
         throw new UnauthorizedException('Invalid token or Session expired');
       }
       return {

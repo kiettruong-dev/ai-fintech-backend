@@ -12,8 +12,13 @@ import { Cache } from 'cache-manager';
 import { randomUUID } from 'crypto';
 import { JwtPayload } from './strategies/jwt.strategy';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { RequestForgotPasswordDto } from './dto/request-forgot-password.dto';
+import { LoginGoogleDto } from './dto/login-google.dto';
 import { SessionService } from './session/session.service';
+import { GoogleAuthService } from './google-auth.service';
 import { UserService } from '../user/user.service';
+import { OtpService } from '../otp/otp.service';
 import {
   AUTH_METHOD,
   CUSTOMER_STATUS,
@@ -23,13 +28,8 @@ import { UserDecoratorType } from '@/common/decorators/user.decorator';
 import { SecurityService } from '@/common/security/security.service';
 import { APP_ERRORS } from '@/common/constants/error-code.constant';
 import { ROLE } from '@/common/enums/role.enum';
-import { OtpService } from '../otp/otp.service';
-import { ResetPasswordDto } from './dto/reset-password.dto';
-import { RequestForgotPasswordDto } from './dto/request-forgot-password.dto';
-import { GoogleAuthService } from './google-auth.service';
 import { PrismaService } from '@/prisma/prisma.service';
 import { generateCode } from '@/utils/helpers';
-import { LoginGoogleDto } from './dto/login-google.dto';
 import { RedisTtl, SERVICE_OTP } from '@/common/enums/redis-key.enum';
 @Injectable()
 export class AuthService {
@@ -148,15 +148,23 @@ export class AuthService {
           message: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.description,
         });
       }
+      const user = await this.userService.findUserByEmail(decode.email);
+      if (!user || user.status !== USER_STATUS.ACTIVE.toString()) {
+        await this.sessionService.deleteSession(decode.sub, sessionId);
+        throw new UnauthorizedException({
+          code: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.code,
+          message: APP_ERRORS.AUTH.AUTH_INVALID_TOKEN.description,
+        });
+      }
 
       const newPayload: JwtPayload = {
-        sub: decode.sub,
-        email: decode.email,
-        role: decode.role,
-        status: decode.status,
-        code: decode.code,
+        sub: user.id,
+        email: user.email,
+        role: user.role.code,
+        status: user.status,
+        code: user.code,
       };
-      const isAdmin = (decode.role as ROLE) === ROLE.ADMIN;
+      const isAdmin = (user.role.code as ROLE) === ROLE.ADMIN;
       const newAccessToken = this.sessionService.createAccessToken(newPayload);
       const newRefreshToken = this.sessionService.createRefreshToken(
         newPayload,
