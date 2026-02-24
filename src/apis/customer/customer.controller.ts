@@ -1,9 +1,19 @@
-import { Controller, Get, HttpStatus, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpStatus,
+  Param,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CustomerService } from './customer.service';
 import { FilterCustomerDto, GetIdCustomerDto } from './dto/filter-customer';
 import { OrdersService } from '../orders/orders.service';
 import { GetCustomerOrdersDto } from '../orders/dto/get-customer-order.dto';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '@/common/decorators/roles.decorator';
+import { ROLE } from '@/common/enums/role.enum';
 
 @ApiTags('Customers')
 @Controller('customers')
@@ -14,7 +24,6 @@ export class CustomerController {
   ) {}
 
   @ApiBearerAuth()
-  @Get()
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Customers fetched successfully',
@@ -26,11 +35,13 @@ export class CustomerController {
       },
     },
   })
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
+  @Get()
   getAllCustomers(@Query() query: FilterCustomerDto) {
     return this.customerService.getAllCustomers(query);
   }
 
-  @Get(':customerId')
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Customer fetched successfully',
@@ -50,10 +61,15 @@ export class CustomerController {
       },
     },
   })
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
+  @Get(':customerId')
   getCustomer(@Param() params: GetIdCustomerDto) {
     return this.customerService.getCustomerDetails(params);
   }
 
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
   @Get(':customerId/orders')
   getCustomerOrders(
     @Param() params: GetIdCustomerDto,

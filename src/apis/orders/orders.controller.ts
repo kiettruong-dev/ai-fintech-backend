@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -27,8 +28,11 @@ import { GetCustomerOrdersDto } from './dto/get-customer-order.dto';
 import { GetRefundDto } from './dto/get-refund.dto';
 import { CreatePaypalRefundDto } from './dto/create-paypal-refund.dto';
 import { CustomerService } from '../customer/customer.service';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { AppResponse } from '@/common/app-response';
 import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
+import { ROLE } from '@/common/enums/role.enum';
+import { Roles } from '@/common/decorators/roles.decorator';
 
 @ApiTags('Orders')
 @Controller('orders')
@@ -91,6 +95,8 @@ export class OrdersController {
     },
   })
   @Throttle({ default: { limit: 5, ttl: 10000 } })
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.CUSTOMER)
   @Post()
   createOrder(
     @User() user: UserDecoratorType,
@@ -143,16 +149,22 @@ export class OrdersController {
     ],
   })
   @Throttle({ default: { limit: 5, ttl: 20000 } })
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.CUSTOMER)
   @Post('payment-success')
   paymentSuccess(@Body() paymentSuccessDto: PaymentSuccessDto) {
     return this.ordersService.paymentSuccess(paymentSuccessDto);
   }
 
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
   @Get()
   getHistoryOrders(@Query() filterOrderDto: FilterOrderDto) {
     return this.ordersService.getHistoryOrders(filterOrderDto);
   }
 
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.CUSTOMER)
   @Get('customers')
   async getCustomerOrders(
     @User() user: UserDecoratorType,
@@ -162,21 +174,29 @@ export class OrdersController {
     return this.ordersService.getCustomerOrders(id, query);
   }
 
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
   @Get('refunds')
   getRefunds(@Query() query: GetRefundDto) {
     return this.ordersService.getRefunds(query);
   }
 
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
   @Get(':id/status')
   getOrderStatusHistory(@Param('id') id: number) {
     return this.ordersService.getOrderStatusHistory(id);
   }
 
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
   @Get(':id')
   getOrderById(@Param('id') id: number) {
     return this.ordersService.getOrder(id);
   }
 
+  @UseGuards(RolesGuard)
+  @Roles(ROLE.ADMIN)
   @Post('refund')
   createPaypalRefund(
     @Body() createRefundDto: CreatePaypalRefundDto,

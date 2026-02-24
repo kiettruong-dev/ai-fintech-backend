@@ -4,10 +4,9 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
-import { CreateConfigDto } from './dto/create-config.dto';
 import { FilterConfigDto } from './dto/filter-config.dto';
 import { UpdateConfigDto } from './dto/update-config.dto';
-import { AppResponse, AppResponseWithPagination } from '@/common/app-response';
+import { AppResponse } from '@/common/app-response';
 import { calculatePagination } from '@/utils/helpers';
 import { StatusGateway } from '@/common/enums/payment-config.enum';
 import { UserDecoratorType } from '@/common/decorators/user.decorator';
@@ -148,83 +147,75 @@ export class PaymentConfigService {
     }
   }
 
-  // async updatePaymentConfig(
-  //   id: string,
-  //   updateConfigDto: UpdateConfigDto,
-  //   user: UserDecoratorType,
-  // ) {
-  //   try {
-  //     const {
-  //       minFee,
-  //       maxFee,
-  //       feePercent,
-  //       status,
-  //       isFeeActive,
-  //       currency,
-  //       gateway,
-  //       method,
-  //     } = updateConfigDto;
-  //     const paymentConfigFound =
-  //       await this.databaseService.paymentConfig.findUnique({
-  //         where: {
-  //           id: id,
-  //         },
-  //       });
+  async updatePaymentConfig(
+    id: string,
+    updateConfigDto: UpdateConfigDto,
+    user: UserDecoratorType,
+  ) {
+    try {
+      const { minFee, maxFee, feePercent, status, isFeeActive, currency } =
+        updateConfigDto;
+      const paymentConfigFound =
+        await this.databaseService.paymentConfig.findUnique({
+          where: {
+            id: id,
+          },
+        });
 
-  //     const name = gateway ?? paymentConfigFound.name;
-  //     const methodFound = method ?? paymentConfigFound.method;
-  //     const currencyFound = currency ?? paymentConfigFound.currency;
-  //     const duplicated = await this.databaseService.paymentConfig.findFirst({
-  //       where: {
-  //         name,
-  //         method: methodFound,
-  //         currency: currencyFound,
-  //         NOT: { id },
-  //       },
-  //     });
+      const name = paymentConfigFound.name;
+      const methodFound = paymentConfigFound.method;
+      const currencyFound = currency ?? paymentConfigFound.currency;
+      const duplicated = await this.databaseService.paymentConfig.findFirst({
+        where: {
+          name,
+          method: methodFound,
+          currency: currencyFound,
+          NOT: { id },
+        },
+      });
 
-  //     if (duplicated) {
-  //       throw new ConflictException(
-  //         'Payment config with same gateway, method, and currency already exists',
-  //       );
-  //     }
+      if (duplicated) {
+        throw new ConflictException(
+          'Payment config with same gateway, method, and currency already exists',
+        );
+      }
 
-  //     const maxFeeFound = maxFee ?? +paymentConfigFound.maxFee;
-  //     if (minFee >= maxFeeFound) {
-  //       throw new BadRequestException('min fee must be less than max fee');
-  //     }
+      const maxFeeFound = maxFee ?? +paymentConfigFound.maxFee;
+      if (minFee >= maxFeeFound) {
+        throw new BadRequestException('min fee must be less than max fee');
+      }
 
-  //     const paymentConfig = await this.databaseService.paymentConfig.update({
-  //       where: {
-  //         id: id,
-  //       },
-  //       data: {
-  //         minFee: minFee,
-  //         maxFee: maxFee,
-  //         feePercent: feePercent,
-  //         status: status,
-  //         isFeeActive: isFeeActive,
-  //         currency: currency,
-  //         name: gateway,
-  //         method: method,
-  //         updatedBy: user.id,
-  //       },
-  //     });
+      const paymentConfig = await this.databaseService.paymentConfig.update({
+        where: {
+          id: id,
+        },
+        data: {
+          minFee: minFee,
+          maxFee: maxFee,
+          feePercent: feePercent,
+          status: status,
+          isFeeActive: isFeeActive,
+          currency: currency,
+          name: paymentConfigFound.name,
+          method: paymentConfigFound.method,
+          updatedBy: user.id,
+        },
+      });
 
-  //     return new AppResponse({
-  //       data: {
-  //         id: paymentConfig.id,
-  //         name: paymentConfig.name,
-  //         method: paymentConfig.method,
-  //         currency: paymentConfig.currency,
-  //       },
-  //       message: 'Payment fee updated successfully',
-  //       statusCode: HttpStatus.OK,
-  //     });
-  //   } catch (error) {
-  //     throw error;
-  //   }
-  // }
+      return new AppResponse({
+        data: {
+          id: paymentConfig.id,
+          name: paymentConfig.name,
+          method: paymentConfig.method,
+          currency: paymentConfig.currency,
+        },
+        message: 'Payment fee updated successfully',
+        statusCode: HttpStatus.OK,
+      });
+    } catch (error) {
+      throw error;
+    }
+  }
 
   async getGatewayStatus() {
     try {

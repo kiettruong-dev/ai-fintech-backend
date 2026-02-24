@@ -1,8 +1,6 @@
 import {
   Body,
-  // Body,
   Controller,
-  Delete,
   HttpStatus,
   Patch,
   Post,
@@ -13,22 +11,21 @@ import {
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CookieOptions, Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { LoginDto, LoginResponseDto } from './dto/login.dto';
+import { RequestForgotPasswordDto } from './dto/request-forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { LoginGoogleDto } from './dto/login-google.dto';
 import {
   RefreshTokenDto,
   RefreshTokenResponseDto,
 } from './dto/refresh-token.dto';
-// import { LoginGoogleDto, LoginGoogleResponseDto } from './dto/login-google.dto';
 import { User, UserDecoratorType } from '@/common/decorators/user.decorator';
 import { ApiResponseWithData } from '@/common/decorators/app-response.decorator';
 import { ACCESS_KEY, REFRESH_KEY } from '@/common/constants/auth.constant';
 import { Public } from '@/common/decorators/public.decorator';
-import { Throttle } from '@nestjs/throttler';
-import { RequestForgotPasswordDto } from './dto/request-forgot-password.dto';
-import { ResetPasswordDto } from './dto/reset-password.dto';
-import { LoginGoogleDto } from './dto/login-google.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -228,49 +225,4 @@ export class AuthController {
     });
     return { accessToken, role, message: 'Login with Google successful' };
   }
-
-  // @ApiOperation({ summary: 'Login with Google for customer' })
-  // @ApiResponse({
-  //   status: HttpStatus.OK,
-  //   description: 'Login with Google successful',
-  //   schema: {
-  //     example: {
-  //       statusCode: 200,
-  //       message: 'Login with Google successful',
-  //       data: {
-  //         access_token: 'jwt-access-token',
-  //         role: 'customer',
-  //       },
-  //     },
-  //   },
-  // })
-  // @ApiResponse({
-  //   status: HttpStatus.BAD_REQUEST,
-  //   description: 'Bad Request - Invalid access token',
-  //   schema: {
-  //     example: {
-  //       statusCode: HttpStatus.BAD_REQUEST,
-  //       message: 'Invalid access token',
-  //       error: 'Bad Request',
-  //     },
-  //   },
-  // })
-  // @ApiResponse({
-  //   status: HttpStatus.UNAUTHORIZED,
-  //   description: 'Unauthorized - Customer not found',
-  //   schema: {
-  //     example: {
-  //       statusCode: HttpStatus.UNAUTHORIZED,
-  //       message: 'Customer not found',
-  //       error: 'Unauthorized',
-  //     },
-  //   },
-  // })
-  // @Post('login/google')
-  // async loginGoogle(
-  //   @Req() req: Request,
-  //   @Body() loginGoogleDto: LoginGoogleDto,
-  // ): Promise<AppResponse<LoginGoogleResponseDto>> {
-  //   return this.authService.loginGoogle(loginGoogleDto, req);
-  // }
 }

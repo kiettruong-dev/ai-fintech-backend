@@ -4,28 +4,25 @@ import {
   Get,
   HttpStatus,
   Param,
-  Post,
   Put,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
-  ApiConflictResponse,
   ApiOperation,
   ApiResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { PaymentConfigService } from './payment-config.service';
-import { CreateConfigDto, ResponseConfigDto } from './dto/create-config.dto';
 import {
   FilterConfigDto,
   ResponseGatewayStatusDto,
   ResponseListConfigDto,
 } from './dto/filter-config.dto';
-import { UpdateConfigDto } from './dto/update-config.dto';
 
+import { ResponseConfigDto } from './dto/create-config.dto';
+import { UpdateConfigDto } from './dto/update-config.dto';
 import {
   ApiPaginatedResponse,
   ApiResponseWithData,
@@ -104,46 +101,25 @@ export class PaymentConfigController {
     return this.paymentConfigService.getPaymentConfigs(filterConfigDto);
   }
 
-  // @ApiBearerAuth()
-  // @Put(':id')
-  // @ApiOperation({ summary: 'Update payment config (Admin only)' })
-  // @ApiResponseWithData(ResponseConfigDto, {
-  //   status: HttpStatus.OK,
-  //   message: 'Payment updated successfully',
-  //   description: 'Update payment config (Admin only)',
-  // })
-  // @ApiConflictResponse({
-  //   description: 'Fee config already exists',
-  //   schema: {
-  //     example: {
-  //       statusCode: 409,
-  //       message:
-  //         'Payment config with same gateway, method, and currency already exists',
-  //       error: 'Conflict',
-  //     },
-  //   },
-  // })
-  // @ApiUnauthorizedResponse({
-  //   description: 'Unauthorized',
-  //   schema: {
-  //     example: {
-  //       statusCode: 401,
-  //       message: 'Unauthorized',
-  //       error: 'Unauthorized',
-  //     },
-  //   },
-  // })
-  // updatePaymentConfig(
-  //   @Param('id') id: string,
-  //   @Body() updateConfigDto: UpdateConfigDto,
-  //   @User() user: UserDecoratorType,
-  // ) {
-  //   return this.paymentConfigService.updatePaymentConfig(
-  //     id,
-  //     updateConfigDto,
-  //     user,
-  //   );
-  // }
+  @ApiBearerAuth()
+  @Put(':id')
+  @ApiOperation({ summary: 'Update payment config (Admin only)' })
+  @ApiResponseWithData(ResponseConfigDto, {
+    status: HttpStatus.OK,
+    message: 'Payment updated successfully',
+    description: 'Update payment config (Admin only)',
+  })
+  updatePaymentConfig(
+    @Param('id') id: string,
+    @Body() updateConfigDto: UpdateConfigDto,
+    @User() user: UserDecoratorType,
+  ) {
+    return this.paymentConfigService.updatePaymentConfig(
+      id,
+      updateConfigDto,
+      user,
+    );
+  }
 
   @Get('/status')
   @ApiOperation({ summary: 'Get gateway status' })
